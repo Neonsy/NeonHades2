@@ -1,0 +1,45 @@
+---
+import SubjectArtwork from '../SubjectArtwork.astro';
+import { getRecordName } from '../../lib/publication';
+import { getRecordSubjectArt } from '../../lib/subject-art';
+import metadata from '../../content/public-asset-metadata.json';
+import type { PeekBodies } from '../../lib/collection-view-model/peek-bodies';
+type Props = { bodies: PeekBodies };
+const { bodies } = Astro.props;
+---
+
+{
+    [...bodies.values()].map(({ id, needs }) => (
+        <template id={id}>
+            {needs.rules.map((rule) => (
+                <b>{rule}</b>
+            ))}
+            {(needs.groups.length ? needs.groups : [needs.records]).map((group, index) => (
+                <span class='peek-group'>
+                    {needs.groups.length > 0 && <em>Group {index + 1}</em>}
+                    {group.map((record) => {
+                        const art = getRecordSubjectArt(record);
+                        const dimensions = metadata[art.source.split('?')[0] as keyof typeof metadata];
+                        return (
+                            <span class='peek-item'>
+                                {art.format === 'raster' && art.kind !== 'character' ? (
+                                    <img
+                                        src={art.source}
+                                        alt=''
+                                        width={dimensions.width}
+                                        height={dimensions.height}
+                                        loading='lazy'
+                                        decoding='async'
+                                    />
+                                ) : (
+                                    <SubjectArtwork subject={art} size='inline' />
+                                )}
+                                <span>{getRecordName(record)}</span>
+                            </span>
+                        );
+                    })}
+                </span>
+            ))}
+        </template>
+    ))
+}

@@ -1,0 +1,351 @@
+/*
+ * The moonlit night behind every page. Layers, back to front:
+ * 1. .world-atmosphere: fixed surface-aware vertical gradient with edge chiaroscuro vignette (::after).
+ * 2. .world-atmosphere-rim: radial haze in witchfire, violet, and brass that breathes slowly.
+ * 3. .world-atmosphere-veil: drifting moonlit mist, frozen under reduced motion.
+ * 4. .world-atmosphere-sigil: Crossroads lunar astrolabe brass hairline geometry.
+ * 5. .world-atmosphere-particles: motes added by the shell runtime, none under reduced motion.
+ * 6. .page::before: a dual-stop radial wash in --wash and --accent behind the page head.
+ * 7. body::after: film grain over everything except the bars, the drawer, and dialogs.
+ */
+
+.world-atmosphere {
+    --atmo-top: #0f1b1d;
+    --atmo-mid: var(--ink-0);
+    --atmo-bot: #091012;
+    --atmo-rim-a: rgb(155 216 175 / 0.16);
+    --atmo-rim-b: rgb(146 131 185 / 0.18);
+    --atmo-rim-c: rgb(199 166 108 / 0.1);
+    --atmo-veil-a: rgb(212 215 238 / 0.06);
+    --atmo-veil-b: rgb(155 216 175 / 0.05);
+    --atmo-sigil: var(--brass);
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--atmo-top) 0%, var(--atmo-mid) 54%, var(--atmo-bot) 100%);
+    pointer-events: none;
+}
+
+/* Edge chiaroscuro vignette that frames the illuminated reading stage without dimming the centre. */
+.world-atmosphere::after {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(118% 96% at 50% 42%, transparent 54%, rgb(4 9 10 / 0.36) 82%, rgb(2 6 7 / 0.66) 100%);
+    content: '';
+    pointer-events: none;
+}
+
+/* Surface palettes */
+.world-atmosphere[data-world-atmosphere='home'] {
+    --atmo-top: #101f20;
+    --atmo-bot: #080f11;
+    --atmo-rim-a: rgb(155 216 175 / 0.2);
+    --atmo-rim-b: rgb(146 131 185 / 0.2);
+    --atmo-rim-c: rgb(210 176 108 / 0.14);
+    --atmo-veil-a: rgb(212 215 238 / 0.075);
+    --atmo-veil-b: rgb(155 216 175 / 0.065);
+    --atmo-sigil: var(--brass-hi);
+}
+
+.world-atmosphere[data-world-atmosphere='guide'] {
+    --atmo-top: #0d1c1d;
+    --atmo-bot: #080e10;
+    --atmo-rim-a: rgb(155 216 175 / 0.18);
+    --atmo-rim-b: rgb(146 131 185 / 0.17);
+    --atmo-rim-c: rgb(210 176 108 / 0.11);
+    --atmo-veil-a: rgb(212 215 238 / 0.065);
+    --atmo-veil-b: rgb(155 216 175 / 0.055);
+}
+
+.world-atmosphere[data-world-atmosphere='builds'] {
+    --atmo-top: #141918;
+    --atmo-bot: #090e0f;
+    --atmo-rim-a: rgb(210 176 108 / 0.19);
+    --atmo-rim-b: rgb(155 216 175 / 0.14);
+    --atmo-rim-c: rgb(187 120 91 / 0.12);
+    --atmo-veil-a: rgb(237 212 151 / 0.06);
+    --atmo-veil-b: rgb(155 216 175 / 0.045);
+    --atmo-sigil: var(--brass-hi);
+}
+
+.world-atmosphere[data-world-atmosphere='build-detail'] {
+    --atmo-top: #12191a;
+    --atmo-bot: #080d0e;
+    --atmo-rim-a: rgb(210 176 108 / 0.21);
+    --atmo-rim-b: rgb(146 131 185 / 0.15);
+    --atmo-rim-c: rgb(155 216 175 / 0.12);
+    --atmo-veil-a: rgb(237 212 151 / 0.065);
+    --atmo-veil-b: rgb(155 216 175 / 0.05);
+    --atmo-sigil: var(--brass-hi);
+}
+
+.world-atmosphere[data-world-atmosphere='knowledge'] {
+    --atmo-top: #0e1b1d;
+    --atmo-bot: #080f11;
+    --atmo-rim-a: rgb(155 216 175 / 0.16);
+    --atmo-rim-b: rgb(212 215 238 / 0.14);
+    --atmo-rim-c: rgb(146 131 185 / 0.13);
+    --atmo-veil-a: rgb(212 215 238 / 0.07);
+    --atmo-veil-b: rgb(146 131 185 / 0.055);
+}
+
+.world-atmosphere[data-world-atmosphere='collection'] {
+    --atmo-top: #0d191b;
+    --atmo-bot: #080e10;
+    --atmo-rim-a: rgb(155 216 175 / 0.13);
+    --atmo-rim-b: rgb(146 131 185 / 0.15);
+    --atmo-rim-c: rgb(210 176 108 / 0.09);
+    --atmo-veil-a: rgb(212 215 238 / 0.05);
+    --atmo-veil-b: rgb(155 216 175 / 0.04);
+}
+
+.world-atmosphere[data-world-atmosphere='tiers'] {
+    --atmo-top: #101720;
+    --atmo-bot: #080d12;
+    --atmo-rim-a: rgb(240 201 115 / 0.16);
+    --atmo-rim-b: rgb(146 131 185 / 0.2);
+    --atmo-rim-c: rgb(155 216 175 / 0.11);
+    --atmo-veil-a: rgb(240 201 115 / 0.055);
+    --atmo-veil-b: rgb(146 131 185 / 0.06);
+    --atmo-sigil: var(--tier-s);
+}
+
+/* Guide milestone variants */
+.world-atmosphere[data-world-variant='guide-begin'] {
+    --atmo-top: #0d1f1e;
+    --atmo-rim-a: rgb(155 216 175 / 0.22);
+    --atmo-rim-b: rgb(146 131 185 / 0.15);
+    --atmo-rim-c: rgb(155 216 175 / 0.09);
+    --atmo-veil-b: rgb(155 216 175 / 0.075);
+}
+
+.world-atmosphere[data-world-variant='guide-foundation'],
+.world-atmosphere[data-world-variant='guide-crossroads'] {
+    --atmo-top: #111d1c;
+    --atmo-rim-a: rgb(210 176 108 / 0.18);
+    --atmo-rim-b: rgb(155 216 175 / 0.17);
+    --atmo-rim-c: rgb(199 166 108 / 0.12);
+    --atmo-sigil: var(--brass-hi);
+}
+
+.world-atmosphere[data-world-variant='guide-clear'] {
+    --atmo-top: #151916;
+    --atmo-rim-a: rgb(237 212 151 / 0.17);
+    --atmo-rim-b: rgb(187 120 91 / 0.15);
+    --atmo-rim-c: rgb(155 216 175 / 0.1);
+    --atmo-veil-a: rgb(237 212 151 / 0.065);
+    --atmo-sigil: var(--brass-hi);
+}
+
+.world-atmosphere[data-world-variant='guide-open-game'],
+.world-atmosphere[data-world-variant='guide-expand'] {
+    --atmo-top: #0d1a22;
+    --atmo-rim-a: rgb(110 200 255 / 0.16);
+    --atmo-rim-b: rgb(212 215 238 / 0.16);
+    --atmo-rim-c: rgb(210 176 108 / 0.1);
+    --atmo-veil-a: rgb(157 226 255 / 0.065);
+    --atmo-sigil: var(--moon);
+}
+
+.world-atmosphere[data-world-variant='guide-story'] {
+    --atmo-top: #111521;
+    --atmo-rim-a: rgb(146 131 185 / 0.24);
+    --atmo-rim-b: rgb(212 215 238 / 0.16);
+    --atmo-rim-c: rgb(210 176 108 / 0.1);
+    --atmo-veil-a: rgb(212 215 238 / 0.07);
+    --atmo-veil-b: rgb(146 131 185 / 0.07);
+    --atmo-sigil: var(--moon);
+}
+
+.world-atmosphere[data-world-variant='guide-complete'] {
+    --atmo-top: #12191c;
+    --atmo-rim-a: rgb(240 201 115 / 0.2);
+    --atmo-rim-b: rgb(146 131 185 / 0.19);
+    --atmo-rim-c: rgb(155 216 175 / 0.14);
+    --atmo-veil-a: rgb(240 201 115 / 0.065);
+    --atmo-veil-b: rgb(155 216 175 / 0.06);
+    --atmo-sigil: var(--tier-s);
+}
+
+.world-atmosphere-rim,
+.world-atmosphere-particles {
+    position: absolute;
+    inset: 0;
+}
+
+.world-atmosphere-rim {
+    background:
+        radial-gradient(90% 70% at 8% -10%, var(--atmo-rim-a), transparent 60%),
+        radial-gradient(70% 60% at 100% 10%, var(--atmo-rim-b), transparent 60%),
+        radial-gradient(80% 50% at 50% 115%, var(--atmo-rim-c), transparent 60%);
+    animation: world-haze-breathe 18s ease-in-out infinite alternate;
+}
+
+.world-atmosphere-veil {
+    position: absolute;
+    inset: -12%;
+    background:
+        radial-gradient(52% 38% at 28% 24%, var(--atmo-veil-a), transparent 72%),
+        radial-gradient(48% 36% at 76% 58%, var(--atmo-veil-b), transparent 74%);
+    animation: world-veil-drift 32s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.world-atmosphere-sigil {
+    position: absolute;
+    top: -10rem;
+    right: -8.5rem;
+    width: min(44rem, 88vw);
+    height: auto;
+    aspect-ratio: 1;
+    color: var(--atmo-sigil);
+    opacity: 0.055;
+    transform-origin: center;
+    animation: world-sigil-turn 220s linear infinite;
+    pointer-events: none;
+}
+
+.world-atmosphere-particles {
+    overflow: hidden;
+}
+
+.world-atmosphere-particles > span {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--witch);
+    box-shadow: 0 0 0.375rem 1px rgb(155 216 175 / 0.5);
+    opacity: 0;
+    animation: world-mote-rise linear infinite;
+    will-change: transform, opacity;
+}
+
+.world-atmosphere-particles > span.warm {
+    background: var(--brass);
+    box-shadow: 0 0 0.375rem 1px rgb(210 176 108 / 0.5);
+}
+
+.world-atmosphere-particles > span.lunar {
+    background: var(--moon);
+    box-shadow:
+        0 0 0.4375rem 1px rgb(212 215 238 / 0.52),
+        0 0 0.875rem 1px rgb(146 131 185 / 0.32);
+}
+
+.world-atmosphere[data-paused] .world-atmosphere-rim,
+.world-atmosphere[data-paused] .world-atmosphere-veil,
+.world-atmosphere[data-paused] .world-atmosphere-sigil,
+.world-atmosphere[data-paused] .world-atmosphere-particles > span {
+    animation-play-state: paused;
+}
+
+.page::before {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 46rem;
+    background:
+        radial-gradient(66% 74% at 22% -4%, color-mix(in srgb, var(--wash) 17%, transparent), transparent 68%),
+        radial-gradient(50% 58% at 78% 6%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%);
+    content: '';
+    pointer-events: none;
+}
+
+body::after {
+    position: fixed;
+    z-index: 3;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    content: '';
+    mix-blend-mode: screen;
+    opacity: 0.055;
+    pointer-events: none;
+}
+
+@keyframes world-haze-breathe {
+    from {
+        opacity: 0.82;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes world-veil-drift {
+    from {
+        opacity: 0.72;
+        transform: translate3d(-1.5rem, -0.75rem, 0) scale(1);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate3d(1.75rem, 1rem, 0) scale(1.04);
+    }
+}
+
+@keyframes world-sigil-turn {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes world-mote-rise {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 0, 0);
+    }
+
+    12% {
+        opacity: var(--mote-opacity, 0.5);
+    }
+
+    88% {
+        opacity: var(--mote-opacity, 0.5);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(3.125rem, -75vh, 0);
+    }
+}
+
+/* Phones keep the grain without blending the whole page under it. */
+@media (max-width: 760px) {
+    .world-atmosphere-sigil {
+        top: -7rem;
+        right: -7rem;
+        opacity: 0.045;
+    }
+
+    body::after {
+        mix-blend-mode: normal;
+        opacity: 0.035;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .world-atmosphere-rim,
+    .world-atmosphere-veil,
+    .world-atmosphere-sigil {
+        animation: none;
+    }
+
+    .world-atmosphere-particles {
+        display: none;
+    }
+
+    .world-atmosphere-particles > span {
+        animation: none;
+    }
+}
+
+@media print {
+    body::after {
+        display: none;
+    }
+}

@@ -1,0 +1,64 @@
+---
+import '@fontsource-variable/alegreya';
+import '@fontsource-variable/alegreya/wght-italic.css';
+import '@fontsource-variable/source-sans-3';
+import '@fontsource-variable/source-sans-3/wght-italic.css';
+import alegreyaLatin from '@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2?url';
+import sourceSansLatin from '@fontsource-variable/source-sans-3/files/source-sans-3-latin-wght-normal.woff2?url';
+import RouteStyles from '../components/RouteStyles.astro';
+import WorldAtmosphere from '../components/WorldAtmosphere.astro';
+import SeoHead from '../components/SeoHead.astro';
+import type { Breadcrumb, SeoPageType } from '../lib/seo';
+
+type Props = {
+    title?: string;
+    description?: string;
+    surface?: string;
+    shell?: 'spine' | 'topbar';
+    breadcrumbs?: Breadcrumb[];
+    robots?: string;
+    pageType?: SeoPageType;
+    datePublished?: string;
+    dateModified?: string;
+};
+
+const {
+    title = 'NeonHades2',
+    description = 'Follow the complete Hades II progression route or find exact answers about builds, unlocks, resources, relationships, and game systems.',
+    surface = 'knowledge',
+    shell = 'spine',
+    breadcrumbs = [],
+    robots = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1',
+    pageType,
+    datePublished,
+    dateModified,
+} = Astro.props;
+const [surfaceDomain = 'knowledge', surfaceVariant = surfaceDomain] = surface.trim().split(/\s+/u);
+---
+
+<!doctype html>
+<html lang='en' data-shell={shell}>
+    <head>
+        <meta charset='utf-8' />
+        <meta name='viewport' content='width=device-width, initial-scale=1' />
+        <link rel='preload' href={sourceSansLatin} as='font' type='font/woff2' crossorigin='anonymous' />
+        <link rel='preload' href={alegreyaLatin} as='font' type='font/woff2' crossorigin='anonymous' />
+        <RouteStyles surface={surfaceDomain} />
+        <SeoHead
+            title={title}
+            description={description}
+            breadcrumbs={breadcrumbs}
+            robots={robots}
+            pageType={pageType}
+            datePublished={datePublished}
+            dateModified={dateModified}
+        />
+    </head>
+    <body data-surface={surfaceDomain} data-surface-variant={surfaceVariant}>
+        <WorldAtmosphere surface={surface} />
+        <slot />
+        <script>
+            import '../scripts/action-feedback';
+        </script>
+    </body>
+</html>

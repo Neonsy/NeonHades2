@@ -1,0 +1,35 @@
+---
+import { guideChapters, guideMilestones, type GuideChapter } from '../../content/guide';
+import GuideChecklist from '../GuideChecklist.astro';
+import ChapterContents from './ChapterContents.astro';
+
+type Props = { chapter: GuideChapter; checklistTitle: string; items: Array<{ href: string; label: string }> };
+const { chapter, checklistTitle, items } = Astro.props;
+const milestone = guideMilestones.find((candidate) => candidate.id === chapter.milestone);
+const siblings = guideChapters.filter((candidate) => candidate.milestone === chapter.milestone);
+---
+
+<aside class='rail guide-chapter-rail' aria-label='Chapter progress and navigation'>
+    <ChapterContents items={items} />
+    <GuideChecklist chapter={chapter} title={checklistTitle} />
+    <nav class='rail-block guide-siblings' aria-labelledby='milestone-chapters-title'>
+        <h2 class='rail-title' id='milestone-chapters-title'>Chapters in {milestone?.title}</h2>
+        <ol class='rail-list'>
+            {
+                siblings.map((sibling) => (
+                    <li class:list={{ 'is-current': sibling.id === chapter.id }}>
+                        <a href={`/guide/${sibling.id}/`} aria-current={sibling.id === chapter.id ? 'page' : undefined}>
+                            <>
+                                <span class='idx'>{String(guideChapters.indexOf(sibling) + 1).padStart(2, '0')}</span>
+                                <span>{sibling.title}</span>
+                            </>
+                        </a>
+                    </li>
+                ))
+            }
+        </ol>
+    </nav>
+    <a class='guide-all-chapters' href='/guide/'
+        ><i class='ph ph-arrow-left' aria-hidden='true'></i><span>All chapters</span></a
+    >
+</aside>

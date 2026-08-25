@@ -1,0 +1,154 @@
+---
+import { guideChapters, guideMilestones, guideRouteContract } from '../../content/guide';
+import { getChapterProgressChecks } from '../../content/guide-progress';
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getPublication } from '../../lib/publication';
+import { getSteamPatch } from '../../lib/steam-patches';
+
+const publication = getPublication();
+const steamPatch = getSteamPatch(publication.source.steamBuildId);
+const numerals = ['I', 'II', 'III', 'IV', 'V', 'VI'];
+const chaptersByMilestone = guideMilestones.map((milestone) => ({
+    ...milestone,
+    chapters: guideChapters.filter((chapter) => chapter.milestone === milestone.id),
+}));
+const allCheckIds = guideChapters.flatMap((chapter) => getChapterProgressChecks(chapter).map((check) => check.id));
+---
+
+<ContentLayout
+    title='A first-time player walkthrough for Hades II'
+    documentTitle={`Hades 2 Walkthrough (${steamPatch.releasedOn.slice(0, 4)}): Full Release & Epilogue`}
+    description={`A post-v1.0 Hades 2 walkthrough from your first night through both routes, the true ending, epilogue and remaining unlocks. Follow ${guideChapters.length} step-by-step chapters.`}
+    steamBuildId={publication.source.steamBuildId}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'A-Z guide', href: '/guide/' },
+    ]}
+    surface='guide'>
+    <div class='backdrop backdrop-wide' aria-hidden='true'>
+        <img
+            src='/art/scenes/the-crossroads-landscape.webp'
+            srcset='/art-responsive/640/scenes/the-crossroads-landscape.webp 640w, /art-responsive/1024/scenes/the-crossroads-landscape.webp 1024w, /art/scenes/the-crossroads-landscape.webp 1600w'
+            sizes='(max-width: 1100px) 100vw, 80vw'
+            width='1600'
+            height='900'
+            alt=''
+            loading='eager'
+            decoding='async'
+        />
+    </div>
+    <header class='pagehead guide-index-head'>
+        <h1>Hades II in order, from the first room to the last loose end.</h1>
+        <p class='lead'>
+            {guideRouteContract.reader} Chapter 1 identifies the controls, first room, and first reward before asking you
+            to make a build decision. Later chapters introduce new terms only when your save can encounter them.
+        </p>
+        <div class='meta'>
+            <span class='chip'><b>{guideChapters.length}</b> chapters</span><span class='chip'
+                ><b>{guideMilestones.length}</b> milestones</span
+            ><span class='chip'>Progress is saved in this browser</span>
+        </div>
+    </header>
+    <div class='layout guide-index-layout'>
+        <nav class='guide-map' aria-label='Walkthrough chapters' data-all-check-ids={JSON.stringify(allCheckIds)}>
+            {
+                chaptersByMilestone.map((milestone, milestoneIndex) => {
+                    const first = guideChapters.indexOf(milestone.chapters[0]) + 1;
+                    const last = first + milestone.chapters.length - 1;
+                    return (
+                        <section
+                            id={milestone.id}
+                            class={`guide-map-milestone milestone milestone-${milestone.id} reveal`}
+                            data-night-scene={milestone.id}>
+                            <span class='num' aria-hidden='true'>
+                                <span class='num-glyph'>{numerals[milestoneIndex]}</span>
+                            </span>
+                            <div>
+                                <header>
+                                    <>
+                                        <div>
+                                            <>
+                                                <h2>{milestone.title}</h2>
+                                                <p>{milestone.summary}</p>
+                                            </>
+                                        </div>
+                                        <div class='milestone-meta'>
+                                            <span class='range'>
+                                                Chapters {first}–{last}
+                                            </span>
+                                            <span class='milestone-progress' data-milestone-progress>
+                                                0 of {milestone.chapters.length} complete
+                                            </span>
+                                        </div>
+                                    </>
+                                </header>
+                                <ol class='chapters'>
+                                    {milestone.chapters.map((chapter) => (
+                                        <li
+                                            data-chapter-card
+                                            data-chapter-id={chapter.id}
+                                            data-chapter-title={chapter.title}
+                                            data-checks={JSON.stringify(getChapterProgressChecks(chapter))}>
+                                            <a href={`/guide/${chapter.id}/`}>
+                                                <svg class='moon' viewBox='0 0 16 16' aria-hidden='true'>
+                                                    <circle class='rim' cx='8' cy='8' r='6.4' />
+                                                </svg>
+                                                <span class='n'>
+                                                    {String(guideChapters.indexOf(chapter) + 1).padStart(2, '0')}
+                                                </span>
+                                                <span class='chapter-map-copy'>
+                                                    <span class='title'>{chapter.title}</span>
+                                                    <span class='desc'>
+                                                        {chapter.overviewObjective ?? chapter.objective}
+                                                    </span>
+                                                </span>
+                                                <span class='state' data-chapter-state />
+                                            </a>
+                                        </li>
+                                    ))}
+                                </ol>
+                            </div>
+                        </section>
+                    );
+                })
+            }
+        </nav>
+        <aside class='rail guide-index-rail' aria-label='Walkthrough progress and milestones'>
+            <section class='rail-card progress-card' aria-labelledby='guide-progress-title'>
+                <h2 class='rail-title' id='guide-progress-title'>Your next chapter</h2>
+                <p class='big' data-resume-title>{guideChapters[0].title}</p>
+                <p class='small muted' data-resume-location>Chapter 1 · {guideMilestones[0].title}</p>
+                <div class='bar' aria-hidden='true'><span data-guide-progress-bar></span></div>
+                <p class='small faint' data-guide-summary>0 of {guideChapters.length} chapters complete</p>
+                <a class='btn primary' href={`/guide/${guideChapters[0].id}/`} data-resume-guide
+                    ><span data-resume-label>Begin with chapter 1</span><i class='ph ph-arrow-right' aria-hidden='true'
+                    ></i></a
+                >
+                <a class='guide-fast-track link' href='/guide/overview/'
+                    >Already playing? Open the progression fast track</a
+                >
+            </section>
+            <nav class='rail-block guide-milestones' aria-label='Walkthrough stages'>
+                <h2 class='rail-title'>Milestones</h2>
+                <ol class='rail-toc'>
+                    {
+                        chaptersByMilestone.map((milestone, index) => (
+                            <li>
+                                <a href={`#${milestone.id}`}>
+                                    <>
+                                        <span class='idx'>{numerals[index]}</span>
+                                        <span>{milestone.title}</span>
+                                    </>
+                                </a>
+                            </li>
+                        ))
+                    }
+                </ol>
+            </nav>
+        </aside>
+    </div>
+    <script>
+        import { startGuideMapRuntime } from '../../scripts/guide-map-runtime';
+        startGuideMapRuntime();
+    </script>
+</ContentLayout>

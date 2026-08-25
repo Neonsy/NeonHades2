@@ -1,0 +1,117 @@
+---
+import SubjectArtwork from '../SubjectArtwork.astro';
+import RatingMark from '../RatingMark.astro';
+import ResourceToken from '../ResourceToken.astro';
+import NeedsPeek from './NeedsPeek.astro';
+import { getRecordName, slugify } from '../../lib/publication';
+import type { CollectionRow } from '../../lib/collection-view-model/rows';
+import type { PeekBodies } from '../../lib/collection-view-model/peek-bodies';
+type Props = {
+    rows: CollectionRow[];
+    virtualizeIndex?: boolean;
+    slug: string;
+    title: string;
+    groupId: string;
+    bodies: PeekBodies;
+};
+const { rows, virtualizeIndex = false, slug, title, groupId, bodies } = Astro.props;
+const columns = [...new Set(rows.flatMap((row) => row.cells.map((cell) => cell.label)))];
+const hasRating = rows.some((row) => row.rating);
+const hasNeeds = rows.some((row) => row.needs.groups.length || row.needs.records.length || row.needs.rules.length);
+const columnCount = 2 + columns.length + Number(hasNeeds) + Number(hasRating);
+---
+
+<div
+    class='record-index-viewport'
+    data-virtual-record-index={virtualizeIndex ? '' : undefined}
+    data-virtual-label={virtualizeIndex ? `${title} records` : undefined}>
+    <table
+        class:list={['grid', 'record-index', `record-index--${slug}`, 'collection-rows']}
+        style={`--collection-column-count:${columnCount}`}>
+        <caption class='visually-hidden'
+            >{title}: {rows[0]?.record ? groupId.replace(/^group-/, '').replaceAll('-', ' ') : 'Records'}</caption
+        >
+        <thead
+            ><tr>
+                <th scope='col'>Name</th><th scope='col'>{slug === 'enemies' ? 'Summary' : 'Effect and purpose'}</th>
+                {columns.map((label) => <th scope='col'>{label}</th>)}
+                {hasNeeds && <th scope='col'>Needs</th>}{
+                    hasRating && (
+                        <th scope='col' class='r'>
+                            Value
+                        </th>
+                    )
+                }
+            </tr></thead
+        >
+        <tbody data-record-index>
+            {
+                rows.map((row, index) => {
+                    const Element = row.href ? 'a' : 'span';
+                    return (
+                        <tr
+                            data-record-row
+                            data-record-tone={index % 4}
+                            data-record-type={row.kind}
+                            data-kind={row.kind}
+                            data-filter={row.filter}>
+                            <td class='name collection-row-name' data-label='Name'>
+                                <Element class='row-link' href={row.href}>
+                                    <span class='collection-row-identity'>
+                                        <>
+                                            <SubjectArtwork subject={row.art} size='row' />
+                                            <strong>{row.name}</strong>
+                                        </>
+                                    </span>
+                                </Element>
+                            </td>
+                            <td
+                                class='collection-row-effect'
+                                data-label={slug === 'enemies' ? 'Summary' : 'Effect and purpose'}>
+                                {row.summary}
+                            </td>
+                            {columns.map((label) => {
+                                const cell = row.cells.find((cell) => cell.label === label);
+                                return (
+                                    <td class='collection-row-cell' data-label={label}>
+                                        {cell?.costs?.length ? (
+                                            <span class='resource-amounts'>
+                                                {cell.costs.map((cost) => (
+                                                    <ResourceToken
+                                                        name={getRecordName(
+                                                            `${cost.resource.recordType}:${cost.resource.id}`
+                                                        )}
+                                                        amount={cost.amount}
+                                                    />
+                                                ))}
+                                            </span>
+                                        ) : cell?.records?.length ? (
+                                            <NeedsPeek
+                                                bodies={bodies}
+                                                id={`${groupId}-${index}-${slugify(label)}`}
+                                                label={`${cell.records.length} ${label.toLowerCase().replace(/s$/, '')}${cell.records.length === 1 ? '' : 's'}`}
+                                                needs={{ rules: [], groups: [], records: cell.records }}
+                                            />
+                                        ) : (
+                                            cell?.text
+                                        )}
+                                    </td>
+                                );
+                            })}
+                            {hasNeeds && (
+                                <td class='collection-row-needs' data-label='Needs'>
+                                    <NeedsPeek bodies={bodies} id={`${groupId}-${index}-needs`} needs={row.needs} />
+                                </td>
+                            )}
+                            {hasRating && (
+                                <td class='r collection-row-value' data-label='Value'>
+                                    <RatingMark rating={row.rating} />
+                                </td>
+                            )}
+                        </tr>
+                    );
+                })
+            }
+        </tbody>
+    </table>
+</div>

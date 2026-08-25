@@ -1,0 +1,255 @@
+---
+import { collectionGuides, collectionSlug, featuredCollections } from '../../content/knowledge';
+import SubjectArtwork from '../../components/SubjectArtwork.astro';
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getPublication, getRecord, pageHref, recordHref } from '../../lib/publication';
+import { getCollectionSubjectArt, requireSubjectArt } from '../../lib/subject-art';
+import { searchableRecordKeys } from '../../lib/guide-search';
+
+const publication = getPublication();
+const crossroadsRecord = getRecord('world-progression/region:Home');
+if (!crossroadsRecord?.public) throw new Error('Crossroads knowledge entry is missing from the publication.');
+const referencePages = publication.pages.filter(
+    (page) => page.pageKind === 'reference' && page.recordKeys.some((key) => searchableRecordKeys.has(key))
+);
+const tierPages = publication.pages.filter((page) => page.pageKind === 'tier-list');
+const pageBySlug = new Map(referencePages.map((page) => [collectionSlug(page), page]));
+const featuredPages = featuredCollections.flatMap((item) => {
+    const page = pageBySlug.get(item.slug);
+    return page ? [{ item, page }] : [];
+});
+const remainingPages = referencePages.filter(
+    (page) => !featuredCollections.some((item) => item.slug === collectionSlug(page))
+);
+---
+
+<ContentLayout
+    title='Hades II guide and reference'
+    documentTitle='Hades II Reference: Boons, Unlocks & Resources'
+    description='Search Hades II Boons, weapons, builds, unlocks, resources, relationships, regions, prophecies, and story requirements.'
+    steamBuildId={publication.source.steamBuildId}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'Knowledge', href: '/knowledge/' },
+    ]}
+    surface='knowledge'>
+    <header class='pagehead knowledge-head'>
+        <div>
+            <h1>Hades II Knowledge Base</h1>
+            <p class='lead'>Boons, weapons, unlocks, and the connections between them.</p>
+            <div class='meta'>
+                <span class='chip'>Hades II reference</span><span class='chip'
+                    ><b>{referencePages.length}</b> collections</span
+                >
+            </div>
+        </div>
+        <div class='knowledge-field-case' aria-hidden='true'>
+            <img
+                src='/art/scenes/home-crossroads.svg'
+                width='1100'
+                height='860'
+                alt=''
+                loading='eager'
+                decoding='async'
+            />
+        </div>
+        <section id='search' class='knowledge-search knowledge-search-v2' aria-labelledby='search-title'>
+            <h2 id='search-title' class='visually-hidden'>What do you need to know?</h2>
+            <label for='knowledge-query'>Search Knowledge</label>
+            <div class='search-line'>
+                <i class='ph ph-magnifying-glass' aria-hidden='true'></i>
+                <input
+                    id='knowledge-query'
+                    type='search'
+                    autocomplete='off'
+                    placeholder='Apollo, Moonstone Axe, fishing…'
+                    aria-controls='search-results'
+                />
+                <kbd>Ctrl K</kbd>
+            </div>
+            <div class='knowledge-quick-picks' role='group' aria-label='Suggested searches'>
+                {
+                    ['Apollo', 'Duo Boon', 'Arcana', 'Nightmare', 'Keepsake'].map((term) => (
+                        <button type='button' class='toggle' data-quick-query={term}>
+                            {term}
+                        </button>
+                    ))
+                }
+            </div>
+            <p id='search-status' class='search-status' aria-live='polite'>Search the complete guide.</p>
+            <ol id='search-results' class='search-results' hidden></ol>
+        </section>
+    </header>
+
+    <section class='sec knowledge-starts reveal' aria-labelledby='knowledge-starts-title'>
+        <header>
+            <h2 id='knowledge-starts-title'>Common starting points</h2>
+            <p>Choose the decision in front of you.</p>
+        </header>
+        <div>
+            <a href={recordHref(crossroadsRecord)}>
+                <SubjectArtwork subject={requireSubjectArt('Ashes')} size='row' />
+                <span class='knowledge-start-copy'>
+                    <strong>Crossroads return checklist</strong>
+                    <span>Process conversations, recipes, permanent upgrades, gifts, and the next-night target.</span>
+                </span>
+                <i class='ph ph-arrow-right' aria-hidden='true'></i>
+            </a>
+            {
+                featuredPages.map(({ item, page }) => {
+                    return (
+                        <a href={pageHref(page)}>
+                            <SubjectArtwork subject={getCollectionSubjectArt(item.slug)} size='row' />
+                            <span class='knowledge-start-copy'>
+                                <strong>{item.title}</strong>
+                                <span>{item.detail}</span>
+                            </span>
+                            <i class='ph ph-arrow-right' aria-hidden='true' />
+                        </a>
+                    );
+                })
+            }
+        </div>
+    </section>
+
+    <nav class='knowledge-gateways reveal' aria-label='Build and ranking guides'>
+        <a href='/knowledge/builds/'>
+            <SubjectArtwork subject={getCollectionSubjectArt('builds')} size='row' />
+            <div>
+                <strong>Build by aspect</strong>
+                <span>Start with the moves an aspect uses most, then assemble every supporting system around them.</span
+                >
+            </div>
+            <i class='ph ph-arrow-right' aria-hidden='true'></i>
+        </a>
+        <a href='/knowledge/tier-lists/'>
+            <SubjectArtwork subject={getCollectionSubjectArt('boons')} size='row' />
+            <div>
+                <strong>Compare contextual tier lists</strong>
+                <span>Rankings explain the goal, prerequisites, limitation, and when another choice is better.</span>
+            </div>
+            <i class='ph ph-arrow-right' aria-hidden='true'></i>
+        </a>
+    </nav>
+
+    <aside class='knowledge-beginner-bridge' aria-labelledby='knowledge-beginner-title'>
+        <div>
+            <h2 id='knowledge-beginner-title'>Use the walkthrough until you know what question to ask.</h2>
+            <p>The A-Z guide introduces each system when you need it, with a clear next step.</p>
+        </div>
+        <a href='/guide/'>Start the beginner walkthrough</a>
+    </aside>
+
+    <section class='sec knowledge-ownership-map reveal' aria-labelledby='knowledge-map-title'>
+        <header>
+            <h2 id='knowledge-map-title'>Find the right collection</h2>
+            <p>Follow a topic when you do not yet have a name.</p>
+        </header>
+        <div class='knowledge-map-rows'>
+            {
+                [
+                    {
+                        slug: 'relationships',
+                        title: 'Relationships',
+                        detail: 'First gift reward, current heart lock, next interaction, and story requirement.',
+                    },
+                    {
+                        slug: 'regions',
+                        title: 'Regions and encounters',
+                        detail: 'Where a field character can appear, on which route, and what else can appear there.',
+                    },
+                    {
+                        slug: 'incantations',
+                        title: 'Incantations',
+                        detail: 'What reveals a Cauldron recipe, what it costs, and the system it opens.',
+                    },
+                    {
+                        slug: 'weapons',
+                        title: 'Weapons and aspects',
+                        detail: 'Unlock order, aspect reveal, rank costs, and move identity. Full loadouts live under Builds.',
+                    },
+                    {
+                        slug: 'story',
+                        title: 'Story and prophecies',
+                        detail: 'The exact conversation, route, relationship, or Fated List chain blocking progress.',
+                    },
+                ].map((item) => (
+                    <a href={`/knowledge/${item.slug}/`}>
+                        <>
+                            <SubjectArtwork subject={getCollectionSubjectArt(item.slug)} size='row' />
+                            <span>
+                                <>
+                                    <strong>{item.title}</strong>
+                                    <small>{item.detail}</small>
+                                </>
+                            </span>
+                            <i class='ph ph-arrow-right' aria-hidden='true' />
+                        </>
+                    </a>
+                ))
+            }
+        </div>
+    </section>
+
+    <section class='sec collection-atlas reveal' aria-labelledby='collections-title'>
+        <header>
+            <h2 id='collections-title'>Browse the whole reference</h2>
+            <p>Each collection opens with practical decisions, then gives you the complete reference.</p>
+        </header>
+        <div class='collection-lines'>
+            {
+                remainingPages.map((page) => {
+                    const slug = collectionSlug(page);
+                    const guide = collectionGuides[slug];
+                    return (
+                        <a href={pageHref(page)}>
+                            <SubjectArtwork subject={getCollectionSubjectArt(slug)} size='row' />
+                            <span>
+                                <strong>{page.title}</strong>
+                                {guide && <small>{guide.useFor}</small>}
+                            </span>
+                            <i class='ph ph-arrow-right' aria-hidden='true' />
+                        </a>
+                    );
+                })
+            }
+        </div>
+    </section>
+
+    <section class='sec tier-preview reveal' aria-labelledby='tiers-title'>
+        <header>
+            <h2 id='tiers-title'>Compare only what belongs together</h2>
+            <p>
+                General rankings answer a different question from an aspect-specific build. Choose the comparison first.
+            </p>
+        </header>
+        <div>
+            {
+                tierPages.map((page) => (
+                    <a href={pageHref(page)}>
+                        <SubjectArtwork subject={getCollectionSubjectArt(collectionSlug(page))} size='inline' />
+                        {page.title}
+                        <i class='ph ph-arrow-right' aria-hidden='true' />
+                    </a>
+                ))
+            }
+        </div>
+    </section>
+
+    <script>
+        import '../../scripts/knowledge-search';
+
+        const searchInput = document.querySelector<HTMLInputElement>('#knowledge-query');
+        for (const button of document.querySelectorAll<HTMLButtonElement>('[data-quick-query]')) {
+            button.addEventListener('click', () => {
+                const term = button.dataset.quickQuery;
+                if (!searchInput || !term) {
+                    return;
+                }
+                searchInput.value = term;
+                searchInput.focus();
+                searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+        }
+    </script>
+</ContentLayout>

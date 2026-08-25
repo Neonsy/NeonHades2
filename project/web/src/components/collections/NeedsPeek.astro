@@ -1,0 +1,37 @@
+---
+import { getRecordName } from '../../lib/publication';
+import { peekBodyKey, type PeekBodies, type PeekBody } from '../../lib/collection-view-model/peek-bodies';
+type Props = { needs: PeekBody; id: string; label?: string; bodies: PeekBodies };
+const { needs, id, label, bodies } = Astro.props;
+const count = needs.groups.length || needs.records.length || needs.rules.length;
+const countLabel =
+    label ||
+    (needs.groups.length
+        ? count + (count === 1 ? ' group' : ' groups')
+        : needs.records.length
+          ? count + (count === 1 ? ' item' : ' items')
+          : count + (count === 1 ? ' rule' : ' rules'));
+const groups = needs.groups.length ? needs.groups : needs.records.length ? [needs.records] : [];
+const template = bodies.get(peekBodyKey(needs));
+---
+
+{
+    count > 0 && (
+        <span class='needs'>
+            <button type='button' class='needs-trigger' aria-describedby={id}>
+                {countLabel}
+            </button>
+            <span class='peek' id={id} role='tooltip' data-condition-set data-peek-template={template?.id}>
+                {needs.rules.map((rule) => (
+                    <b>{rule}</b>
+                ))}
+                {groups.map((group, index) => (
+                    <span class='peek-group'>
+                        {needs.groups.length > 0 && <em>Group {index + 1}</em>}
+                        <span>{group.map(getRecordName).join(', ')}</span>
+                    </span>
+                ))}
+            </span>
+        </span>
+    )
+}

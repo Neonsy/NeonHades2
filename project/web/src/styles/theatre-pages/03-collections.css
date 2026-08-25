@@ -1,0 +1,408 @@
+/* Collection heads, compact filters, sticky groups and comparable record rows. */
+.collection-list-scope [data-record-row][hidden],
+.collection-list-scope [data-record-group][hidden] {
+    display: none;
+}
+.collection-head {
+    max-width: 60rem;
+}
+.collection-head h1 {
+    max-width: 22ch;
+}
+.collection-purpose {
+    max-width: 55rem;
+    margin-bottom: 1.5rem;
+}
+.collection-purpose strong {
+    color: var(--brass);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.collection-purpose p {
+    margin-top: 0.35rem;
+    max-width: 70ch;
+}
+.collection-questions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+/* The sticky bar is one row: the text filter and the kind chips, which scroll sideways when they do not fit. */
+.collection-toolbar {
+    padding-block: 0.6rem;
+}
+.collection-toolbar .toolbar-row {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+.collection-filter-control {
+    /* Wide enough for the longest placeholder, Find something in enemies and guardians. */
+    flex: 1 0 18.5rem;
+    width: auto;
+    max-width: 24rem;
+}
+.collection-filter-control input {
+    min-width: 0;
+    width: 100%;
+}
+.collection-kind-controls,
+.collection-group-controls,
+.collection-element-controls {
+    display: flex;
+    gap: 0.35rem;
+    min-width: 0;
+    flex-wrap: wrap;
+    padding: 0.2rem 0.15rem;
+    scrollbar-width: thin;
+}
+.collection-kind-controls {
+    flex: 1 1 auto;
+}
+.collection-toolbar .collection-kind-controls {
+    flex: 0 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-right: 1.5rem;
+    mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.5rem), transparent 100%);
+}
+.collection-group-controls {
+    margin-bottom: 0.2rem;
+}
+.collection-element-controls {
+    align-items: center;
+    margin-bottom: 0.25rem;
+}
+.collection-element-label {
+    flex: none;
+    margin-right: 0.2rem;
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.collection-group-controls .toggle,
+.collection-kind-controls .toggle,
+.collection-element-controls .toggle {
+    flex: none;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+.collection-element-controls .toggle[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--element-color, var(--brass)) 72%, var(--line-3));
+    background: color-mix(in srgb, var(--element-color, var(--brass)) 14%, var(--ink-3));
+    color: var(--bone);
+}
+.collection-element-controls .toggle:hover {
+    border-color: color-mix(in srgb, var(--element-color, var(--brass)) 65%, var(--line-3));
+}
+.collection-group-controls .toggle[aria-pressed='true'] {
+    border-color: color-mix(in srgb, var(--accent, var(--brass)) 70%, var(--line-3));
+    background: color-mix(in srgb, var(--accent, var(--brass)) 14%, var(--ink-3));
+}
+[data-element='air'] {
+    --element-color: var(--elem-air, #c5e6f7);
+}
+[data-element='earth'] {
+    --element-color: var(--elem-earth, #b79c6d);
+}
+[data-element='fire'] {
+    --element-color: var(--elem-fire, #ff7c52);
+}
+[data-element='water'] {
+    --element-color: var(--elem-water, #5ec9f2);
+}
+[data-element='aether'] {
+    --element-color: var(--elem-aether, #c896ff);
+}
+.element-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--element-color, var(--brass));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--element-color, var(--brass)) 26%, transparent);
+}
+.collection-toolbar .count {
+    color: var(--bone-3);
+}
+.collection-god-symbol {
+    width: 1.125rem;
+    height: 1.125rem;
+    object-fit: contain;
+}
+.collection-filter-feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+}
+.collection-filter-feedback:has(.collection-status:empty):has(.collection-clear-filters[hidden]) {
+    display: none;
+}
+.collection-status:empty,
+.collection-clear-filters[hidden] {
+    display: none;
+}
+.collection-status {
+    color: var(--witch);
+    font-size: 0.875rem;
+}
+.collection-clear-filters {
+    padding: 0.25rem 0.7rem;
+    border-color: var(--line-2);
+    color: var(--bone-2);
+    font-size: 0.8125rem;
+}
+.collection-clear-filters:hover {
+    border-color: var(--brass);
+    background: var(--ink-3);
+    color: var(--bone);
+}
+.collection-legend {
+    margin: 0.75rem 0 1.5rem;
+}
+.godsec {
+    position: relative;
+    min-width: 0;
+    margin-bottom: 2rem;
+    scroll-margin-top: calc(var(--below-toolbar) + 0.75rem);
+}
+.godsec [data-record-row] {
+    scroll-margin-top: calc(var(--below-toolbar) + 5rem);
+}
+/* The sticky group heading is one line: portrait, name, count. The group's rule opens beneath it. */
+.godsec > summary {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto 1rem;
+    align-items: center;
+    gap: 1rem;
+    margin-inline: -0.85rem;
+    padding: 0.55rem 0.85rem;
+    border-block: 1px solid var(--line-2);
+    list-style: none;
+    cursor: pointer;
+}
+.godsec > summary::marker {
+    content: '';
+}
+.godsec > summary::-webkit-details-marker {
+    display: none;
+}
+.godsec[open] > summary {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent) 10%, rgb(11 19 20 / 0.98)),
+        rgb(11 19 20 / 0.98) 65%
+    );
+}
+.godsec > summary:hover {
+    background: color-mix(in srgb, var(--accent) 10%, var(--ink-0));
+}
+.godsec.divine-house > summary {
+    padding: 0.55rem 0.85rem;
+    border-left: 2px solid color-mix(in srgb, var(--domain-accent, var(--accent)) 82%, transparent);
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 58%, rgb(11 19 20 / 0.98)),
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 6%, rgb(11 19 20 / 0.98)) 42%,
+        rgb(11 19 20 / 0.97) 78%
+    );
+}
+.godsec.divine-house[open] > summary {
+    border-left-color: var(--domain-accent, var(--accent));
+    border-bottom-color: color-mix(in srgb, var(--domain-accent, var(--accent)) 32%, var(--line-2));
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 78%, rgb(11 19 20 / 0.98)),
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 14%, rgb(11 19 20 / 0.98)) 46%,
+        rgb(11 19 20 / 0.98) 82%
+    );
+}
+.godsec.divine-house > summary:hover {
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 22%, var(--ink-2)),
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 10%, var(--ink-1)) 55%,
+        var(--ink-2) 92%
+    );
+}
+.godsec.divine-house > summary .collection-portrait {
+    box-shadow:
+        0 0 0 2px color-mix(in srgb, var(--domain-accent-soft, var(--accent)) 42%, transparent),
+        0 0 1.25rem color-mix(in srgb, var(--domain-accent, var(--accent)) 34%, transparent);
+}
+.godsec > summary > h2 {
+    min-width: 0;
+    overflow: hidden;
+    color: var(--accent);
+    font-size: 1.6rem;
+    line-height: 1.15;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.godsec > summary > .count {
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+.godsec > summary > .ph {
+    color: var(--brass);
+    transition: rotate 0.15s ease;
+}
+.godsec:not([open]) > summary > .ph {
+    rotate: -90deg;
+}
+.collection-group-rule {
+    max-width: 88ch;
+    margin: 0;
+    padding-block: 0.85rem 0.35rem;
+    color: var(--bone-2);
+    font-size: 0.875rem;
+}
+.collection-kind-disclosure {
+    display: none;
+}
+.godsec .portrait-lg {
+    width: 3rem;
+    height: 3rem;
+}
+table.collection-rows {
+    table-layout: fixed;
+}
+table.collection-rows :is(th, td):first-child {
+    width: 24%;
+}
+table.collection-rows :is(th, td):nth-child(2) {
+    width: 38%;
+}
+table.collection-rows :is(th, td):nth-child(n + 3) {
+    width: calc(38% / (var(--collection-column-count) - 2));
+}
+table.collection-rows th {
+    white-space: normal;
+}
+table.collection-rows td {
+    padding-block: 1rem;
+    overflow-wrap: anywhere;
+}
+.collection-row-identity {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 0.75rem;
+    align-items: center;
+}
+.collection-row-identity .subject-art {
+    width: 2.5rem;
+    height: 2.5rem;
+}
+.collection-row-identity .subject-art:not(.subject-art--face) {
+    border-radius: 0.3125rem;
+}
+.collection-row-identity strong {
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+.collection-row-identity {
+    color: var(--bone);
+}
+table.collection-rows td.collection-row-effect {
+    color: var(--bone-2);
+}
+table.collection-rows td.collection-row-cell,
+table.collection-rows td.collection-row-needs {
+    color: var(--bone-3);
+}
+/*
+ * The virtual window positions each row on its own. The table becomes a block so the body spans its full width,
+ * and the header row and every body row lay out as fixed tables that share the same percentage columns.
+ */
+.record-index-viewport.is-virtualized table.collection-rows,
+.record-index-viewport.is-virtualized table.collection-rows thead,
+.record-index-viewport.is-virtualized [data-record-index] {
+    display: block;
+}
+.record-index-viewport.is-virtualized [data-record-index] {
+    position: relative;
+}
+.record-index-viewport.is-virtualized table.collection-rows thead tr,
+.record-index-viewport.is-virtualized [data-record-row] {
+    display: table;
+    width: 100%;
+    table-layout: fixed;
+}
+.boon-grid {
+    table-layout: fixed;
+}
+.boon-grid th:nth-child(1) {
+    width: 24%;
+}
+.boon-grid th:nth-child(2) {
+    width: 10%;
+}
+.boon-grid th:nth-child(3) {
+    width: 36%;
+}
+.boon-grid th:nth-child(4) {
+    width: 10%;
+}
+.boon-grid th:nth-child(5) {
+    width: 12%;
+}
+.boon-grid th:nth-child(6) {
+    width: 8%;
+}
+.boon-grid td {
+    padding-block: 1rem;
+}
+.boon-grid .thumb {
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+}
+.boon-grid .thumb > .subject-art {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+.boon-grid .thumb small {
+    display: block;
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    font-weight: 400;
+}
+.boon-grid td.boon-value {
+    padding-left: 0.6rem;
+}
+.boon-grid .rate {
+    margin-top: 0.4rem;
+}
+.boon-grid .boon-slot,
+.boon-grid .boon-element {
+    font-size: 0.875rem;
+    color: var(--bone-3);
+}
+.boon-element-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--element-color, var(--line-2)) 36%, transparent);
+    border-radius: 62rem;
+    background: color-mix(in srgb, var(--element-color, var(--ink-2)) 10%, rgb(8 15 16 / 0.72));
+    color: color-mix(in srgb, var(--element-color, var(--bone-2)) 78%, var(--bone));
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.boon-grid .thumb > .subject-art--face {
+    border-radius: 50%;
+}

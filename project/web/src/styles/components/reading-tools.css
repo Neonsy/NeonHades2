@@ -1,0 +1,20 @@
+[data-balanced-grid-orphan='center'] > [data-balanced-grid-orphan-item] {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: min(100%, var(--balanced-grid-item-width));
+}
+
+[data-balanced-grid-layout='justified'] {
+    display: flex !important;
+    flex-wrap: wrap;
+}
+
+[data-balanced-grid-justified-item] {
+    flex: none;
+    min-width: 0;
+}
+
+/* Shared reading tools; composition belongs to the page family. */
+:where(.collection-purpose, .record-title-block, .record-field, .chapter-composition) :where(p, li, dd) {
+    max-width: var(--reading-wide);
+}

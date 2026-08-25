@@ -1,0 +1,1731 @@
+/* Walkthrough pages share the shell's type, surfaces, progress glyphs, and sticky rail. */
+.guide-index-head {
+    max-width: 55rem;
+}
+
+.milestone {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr);
+    column-gap: 1.5rem;
+    padding-top: 1.75rem;
+    border-top: 1px solid var(--line-2);
+    scroll-margin-top: calc(var(--sticky-top) + 1rem);
+}
+
+.milestone + .milestone {
+    margin-top: 2.25rem;
+}
+
+.milestone-begin {
+    --milestone-glow: var(--witch);
+}
+
+.milestone-crossroads {
+    --milestone-glow: var(--brass);
+}
+
+.milestone-clear {
+    --milestone-glow: var(--brass-hi);
+}
+
+.milestone-expand {
+    --milestone-glow: var(--sky);
+}
+
+.milestone-story {
+    --milestone-glow: var(--violet);
+}
+
+.milestone-complete {
+    --milestone-glow: var(--moon);
+}
+
+.milestone .num {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 1px solid var(--line-3);
+    border-radius: 50%;
+    background: var(--surface-plaque-brass);
+    box-shadow:
+        var(--bevel-top),
+        inset 0 -0.2rem 0.45rem rgb(0 0 0 / 0.48),
+        0 0 0 0.25rem color-mix(in srgb, var(--milestone-glow, var(--brass)) 10%, transparent),
+        0 0.35rem 1.25rem color-mix(in srgb, var(--milestone-glow, var(--brass)) 20%, transparent);
+    color: var(--brass);
+    font-family: var(--f-display);
+    font-size: 1.85rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.milestone .num::before {
+    position: absolute;
+    inset: 0.24rem;
+    border: 1px solid rgb(210 176 108 / 0.26);
+    border-radius: 50%;
+    content: '';
+    pointer-events: none;
+}
+
+.milestone[data-milestone-state='complete'] .num {
+    border-color: color-mix(in srgb, var(--witch) 58%, var(--line-3));
+}
+
+.milestone[data-milestone-state='complete'] .num::before {
+    border-color: rgb(155 216 175 / 0.34);
+}
+
+.milestone .num-glyph {
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 56%, var(--brass-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 4px rgb(0 0 0 / 0.45));
+}
+
+.milestone header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+}
+
+.milestone header p {
+    max-width: 60ch;
+    margin-top: 0.25rem;
+    color: var(--bone-2);
+}
+
+.milestone-meta {
+    display: grid;
+    justify-items: end;
+    gap: 0.2rem;
+    text-align: right;
+}
+
+.milestone .range {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+}
+
+.milestone-progress {
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.milestone[data-milestone-state='active'] .milestone-progress {
+    color: var(--brass);
+}
+
+.milestone[data-milestone-state='complete'] .milestone-progress {
+    color: var(--witch);
+    font-weight: 600;
+}
+
+.chapters > li {
+    position: relative;
+}
+
+.chapters > li:not(:first-child)::before,
+.chapters > li:not(:last-child)::after {
+    position: absolute;
+    z-index: 2;
+    left: calc(0.5rem - 0.5px);
+    width: 1px;
+    background: linear-gradient(180deg, var(--line-2), var(--line-3));
+    content: '';
+    pointer-events: none;
+}
+
+.chapters > li:not(:first-child)::before {
+    top: 0;
+    height: 1.05rem;
+}
+
+.chapters > li:not(:last-child)::after {
+    top: 2.2rem;
+    bottom: 0;
+    background: linear-gradient(180deg, var(--line-3), var(--line-2));
+}
+
+.chapters > li[data-progress='complete']:not(:last-child)::after,
+.chapters > li[data-progress='complete'] + li::before {
+    background: rgb(155 216 175 / 0.45);
+}
+
+.chapters a {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1rem 2rem minmax(0, 1fr) 5rem;
+    gap: 0.875rem;
+    align-items: start;
+    margin-inline: calc(-1 * var(--hover-x));
+    padding: 0.875rem var(--hover-x);
+    border-top: 1px solid var(--line);
+    border-radius: 0.45rem;
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+}
+
+.chapters a:hover {
+    background: var(--hover);
+}
+
+.chapters .moon {
+    position: relative;
+    z-index: 1;
+    margin-top: 0.25rem;
+}
+
+.chapters .n {
+    padding-top: 0.125rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.chapters .title {
+    display: block;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.chapters .desc {
+    display: block;
+    margin-top: 0.1875rem;
+    color: var(--bone-2);
+    font-size: 0.9063rem;
+    line-height: 1.45;
+}
+
+.chapters .state {
+    padding-top: 0.1875rem;
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    text-align: right;
+}
+
+.chapters [data-progress='complete'] .state {
+    color: var(--witch);
+}
+
+.chapters [data-progress='complete'] .moon .rim {
+    stroke: var(--witch);
+}
+
+.chapters [data-resume-target='true'] > a {
+    background: linear-gradient(90deg, rgb(155 216 175 / 0.11), rgb(19 32 31 / 0.52) 48%, rgb(19 32 31 / 0.18));
+}
+
+.chapters [data-resume-target='true'] > a::before {
+    position: absolute;
+    top: 0.45rem;
+    bottom: 0.45rem;
+    left: 0;
+    width: 0.1875rem;
+    border-radius: 0.1875rem;
+    background: linear-gradient(180deg, var(--witch), var(--brass));
+    box-shadow: 0 0 0.6rem rgb(155 216 175 / 0.5);
+    content: '';
+    pointer-events: none;
+}
+
+.chapters [data-resume-target='true'] > a:hover {
+    background: linear-gradient(90deg, rgb(155 216 175 / 0.17), rgb(27 43 39 / 0.68) 54%, var(--hover));
+}
+
+.chapters [data-resume-target='true'] .moon {
+    filter: drop-shadow(0 0 0.3rem rgb(155 216 175 / 0.72));
+}
+
+.chapters [data-resume-target='true'] .moon .rim {
+    stroke: var(--witch);
+    stroke-width: 1.6;
+}
+
+.chapters [data-resume-target='true'] .n {
+    color: var(--witch);
+    font-weight: 600;
+}
+
+.chapters [data-resume-target='true'] .title {
+    color: var(--bone);
+}
+
+.progress-card,
+.overview-current-stage {
+    border-color: var(--line-2);
+    background: var(--surface-plaque-elevated);
+    box-shadow: var(--bevel-card);
+}
+
+.progress-card .big,
+.overview-current-stage .big {
+    display: block;
+    margin: 0.375rem 0 0.5rem;
+    font-family: var(--f-display);
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+.progress-card .bar {
+    height: 0.35rem;
+    margin: 0.875rem 0;
+    border-radius: 62rem;
+    background: rgb(8 15 16 / 0.72);
+    box-shadow:
+        inset 0 1px 2px rgb(0 0 0 / 0.55),
+        inset 0 0 0 1px var(--line);
+}
+
+.progress-card .bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(
+        90deg,
+        var(--witch) 0%,
+        color-mix(in srgb, var(--witch) 45%, var(--brass)) 58%,
+        var(--brass-hi) 100%
+    );
+    box-shadow:
+        0 0 0.6rem rgb(210 176 108 / 0.48),
+        0 0 0.35rem rgb(155 216 175 / 0.55);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s var(--ease-out);
+}
+
+.progress-card .btn {
+    margin-top: 1rem;
+}
+
+.guide-fast-track {
+    display: block;
+    margin-top: 0.75rem;
+    font-weight: 600;
+}
+
+.guide-milestones .rail-toc li,
+.guide-siblings .rail-list li {
+    display: block;
+    padding: 0;
+}
+
+:is(.guide-milestones .rail-toc, .guide-siblings .rail-list) a {
+    display: grid;
+    grid-template-columns: 1.25rem minmax(0, 1fr);
+    gap: 0.75rem;
+    margin-inline: calc(-1 * var(--hover-x));
+    padding: 0.65rem var(--hover-x);
+    border-radius: var(--radius);
+    line-height: 1.35;
+}
+
+:is(.guide-milestones .rail-toc, .guide-siblings .rail-list) a:hover {
+    background: var(--hover);
+}
+
+.guide-siblings .rail-list li.is-current a {
+    background: linear-gradient(90deg, rgb(155 216 175 / 0.11), rgb(19 32 31 / 0.35));
+    color: var(--bone);
+    font-weight: 600;
+}
+
+.guide-siblings .rail-list li.is-current .idx {
+    color: var(--witch);
+}
+
+:is(.guide-milestones, .guide-siblings) .idx {
+    color: var(--brass);
+    font-family: var(--f-display);
+}
+
+.guide-chapter-head {
+    max-width: 55rem;
+}
+
+.guide-chapter-head .lead {
+    max-width: 48ch;
+}
+
+.guide-chapter-head .needs {
+    white-space: normal;
+}
+
+.guide-chapter-head .peek-item {
+    grid-template-columns: 1rem minmax(0, 1fr);
+}
+
+.guide-chapter-head .peek-item .ph {
+    color: var(--witch);
+}
+
+.guide-chapter-backdrop {
+    -webkit-mask-image:
+        linear-gradient(90deg, transparent, #000 30%, #000 85%, transparent),
+        linear-gradient(180deg, transparent, #000 15%, #000 50%, transparent 100%);
+    mask-image:
+        linear-gradient(90deg, transparent, #000 30%, #000 85%, transparent),
+        linear-gradient(180deg, transparent, #000 15%, #000 50%, transparent 100%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+
+.guide-chapter-backdrop:has(+ [data-chapter-id='first-return']) img {
+    opacity: 0.4;
+}
+
+.guide-chapter-backdrop .chapter-illustration {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 22rem;
+    opacity: 0.7;
+}
+
+.guide-chapter-backdrop .subject-art {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+    min-height: 20rem;
+}
+
+.guide-chapter-backdrop .chapter-illustration--cards .subject-art {
+    min-height: 17rem;
+    transform: rotate(-8deg);
+}
+
+.guide-chapter-backdrop .chapter-illustration--cards .subject-art:nth-child(2) {
+    transform: translateY(-1rem) rotate(6deg);
+}
+
+.guide-chapter-backdrop .chapter-emblem {
+    width: 24rem;
+    max-width: 100%;
+    opacity: 0.7;
+}
+
+.chapter-emblem svg {
+    width: 100%;
+}
+
+.chapter-emblem .emblem-shadow {
+    fill: var(--ink-1);
+}
+
+.chapter-emblem .emblem-slab {
+    fill: var(--ink-3);
+}
+
+.chapter-emblem :is(.emblem-rim, .emblem-foot, .emblem-carving) {
+    fill: none;
+    stroke: var(--brass-2);
+}
+
+.chapter-emblem :is(.emblem-boundary, .emblem-grid, .emblem-path, .emblem-sheen) {
+    fill: none;
+    stroke: var(--bone-3);
+    stroke-width: 2;
+}
+
+.chapter-emblem :is(.emblem-primary, .emblem-node) {
+    fill: var(--brass);
+    stroke: var(--brass);
+    stroke-width: 2;
+}
+
+.chapter-reading {
+    max-width: 45rem;
+    min-width: 0;
+}
+
+.chapter-reading > section + section,
+.proof-chapter > :is(section, figure, aside) + :is(section, figure, aside) {
+    margin-top: 3rem;
+}
+
+.chapter-reading :is(section, li[id], aside[id]) {
+    scroll-margin-top: calc(var(--sticky-top) + 1.25rem);
+}
+
+.chapter-reading h2 {
+    margin-bottom: 1rem;
+}
+
+.chapter-reading h3 {
+    margin-bottom: 0.4rem;
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+}
+
+.chapter-reading p,
+.chapter-reading blockquote,
+.chapter-learning-list li {
+    max-width: 66ch;
+    color: var(--bone-2);
+    font-family: var(--f-display);
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.chapter-reading header + :is(ol, ul, dl, div) {
+    margin-top: 1.125rem;
+}
+
+.chapter-reading blockquote {
+    margin-top: 1rem;
+    padding: 0.9rem 1.125rem;
+    border-left: 0.1875rem solid var(--brass-2);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: var(--surface-plaque);
+    font-style: italic;
+}
+
+.chapter-action-plan .sec-head h2 {
+    margin: 0;
+}
+
+.chapter-action-plan .aside {
+    padding: 0.45rem 0.85rem;
+    margin: -0.45rem -0.85rem;
+}
+
+.firstdo-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2rem;
+}
+
+.firstdo-list li {
+    min-width: 0;
+}
+
+.firstdo-list a {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    gap: 0.9rem;
+    height: 100%;
+    margin-inline: calc(-1 * var(--hover-x));
+    padding: 0.75rem var(--hover-x);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: 0.9688rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.firstdo-list a > span:first-child {
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 60%, var(--brass-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-family: var(--f-display);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700;
+}
+
+.firstdo-list a:hover {
+    background: var(--hover);
+}
+
+.chapter-terms dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+}
+
+.chapter-terms dl > div {
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.chapter-terms dt {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+    color: var(--bone);
+}
+
+.chapter-terms dd {
+    color: var(--bone-2);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+/* Shared beveled obsidian plaque architecture across chapter decision, loadout, and progression cards. */
+:is(
+    .combat-constellation li,
+    .resource-chain li,
+    .door-choices article,
+    .chapter-loadout dl > div,
+    .choice-table li,
+    .chapter-overlap article,
+    .night-decisions article,
+    .crossroads-departure article
+) {
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-top-color: var(--line-2);
+    border-left: 0.1875rem solid var(--plaque-accent, var(--brass));
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+    box-shadow: var(--bevel-card);
+}
+
+:is(
+    .combat-constellation li,
+    .resource-chain li,
+    .door-choices article,
+    .chapter-loadout dl > div,
+    .choice-table li,
+    .chapter-overlap article,
+    .night-decisions article,
+    .crossroads-departure article
+)::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule-gilded);
+    content: '';
+    pointer-events: none;
+}
+
+.chapter-loadout dl {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.625rem;
+}
+
+.chapter-loadout dl > div {
+    --plaque-accent: var(--brass);
+    display: grid;
+    grid-template-columns: 7rem minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1rem 1.125rem;
+}
+
+.chapter-loadout dt {
+    color: var(--brass);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.chapter-loadout dd > :is(strong, span) {
+    display: block;
+}
+
+.chapter-loadout dd > span {
+    margin-top: 0.35rem;
+    color: var(--bone-2);
+}
+
+.chapter-learning-list li {
+    position: relative;
+    padding: 0.625rem 0 0.625rem 1.5rem;
+}
+
+.chapter-learning-list li::before {
+    position: absolute;
+    top: 1.5rem;
+    left: 0;
+    width: 0.75rem;
+    height: 1px;
+    background: var(--brass-2);
+    content: '';
+}
+
+.chapter-reading .reader-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    counter-reset: guide-step;
+    border-top: 1px solid var(--line-2);
+}
+
+.chapter-reading .reader-steps > li {
+    display: grid;
+    grid-template-columns: 2.25rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    counter-increment: guide-step;
+}
+
+.chapter-reading .reader-steps > li > div {
+    min-width: 0;
+}
+
+.chapter-reading .reader-steps > li::before {
+    align-self: start;
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 58%, var(--brass-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    content: counter(guide-step, decimal-leading-zero);
+    filter: drop-shadow(0 1px 6px var(--brass-glow));
+    font-family: var(--f-display);
+    font-size: 1.55rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+}
+
+.chapter-reading .reader-steps strong {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+    line-height: 1.3;
+}
+
+.chapter-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.7rem 1.25rem;
+    margin-top: 0.875rem;
+}
+
+.guide-direct-links {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.875rem;
+}
+
+.guide-direct-links a,
+.guide-all-chapters,
+.chapter-previous {
+    display: flex;
+    gap: 0.875rem;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.7rem 0.85rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+}
+
+.guide-direct-links a {
+    min-height: 2.75rem;
+    color: var(--bone);
+    font-weight: 600;
+    transition: background-color 0.16s ease;
+}
+
+:is(.guide-direct-links a, .guide-all-chapters, .chapter-previous):hover {
+    background: var(--hover);
+}
+
+.choice-table li,
+.chapter-overlap article,
+.night-decisions article,
+.crossroads-departure article {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.125rem;
+}
+
+.choice-table li,
+.night-decisions article {
+    --plaque-accent: var(--brass);
+}
+
+.chapter-overlap article,
+.crossroads-departure article {
+    --plaque-accent: var(--witch);
+}
+
+.crossroads-departure article > span {
+    color: var(--brass);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.choice-table li + li,
+.chapter-overlap article + article,
+.night-decisions article + article,
+.crossroads-departure article + article {
+    margin-top: 0.625rem;
+}
+
+.choice-table__situation {
+    color: var(--brass);
+}
+
+.choice-table__reason {
+    color: var(--bone-2);
+}
+
+.chapter-reading .callout {
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+    box-shadow: var(--bevel-card);
+}
+
+.chapter-reading .callout h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.6rem;
+}
+
+.chapter-journey-nav .nextrow {
+    position: relative;
+    overflow: hidden;
+    border-left: 0.1875rem solid var(--witch);
+}
+
+.chapter-journey-nav .nextrow::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule-gilded);
+    content: '';
+    pointer-events: none;
+}
+
+.chapter-journey-nav .nextrow:hover {
+    border-left-color: var(--witch);
+}
+
+/* Tactile illuminated parchment checklist */
+.guide-checklist-heading {
+    display: grid;
+    gap: 0.45rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid rgb(60 45 20 / 0.2);
+}
+
+.guide-checklist h2 {
+    color: var(--parch-ink);
+    font-family: var(--f-display);
+    font-size: 1.45rem;
+    line-height: 1.2;
+}
+
+.guide-checklist-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.375rem 0.625rem;
+}
+
+.guide-checklist-count {
+    margin: 0;
+    color: var(--parch-ink-2);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.guide-checklist-seal:not([hidden]) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.15rem 0.55rem 0.15rem 0.45rem;
+    border: 1px solid rgb(44 90 70 / 0.45);
+    border-radius: 62rem;
+    background: linear-gradient(180deg, rgb(44 90 70 / 0.16), rgb(44 90 70 / 0.24));
+    color: var(--witch-3);
+    font-size: 0.7188rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    line-height: 1.3;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.guide-checklist-seal::before {
+    flex: none;
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    box-shadow: inset -0.18rem -0.05rem 0 0 var(--witch-2);
+    content: '';
+}
+
+.guide-checklist-meter {
+    height: 0.25rem;
+    overflow: hidden;
+    border-radius: 62rem;
+    background: rgb(42 33 24 / 0.14);
+    box-shadow: inset 0 1px 1px rgb(42 33 24 / 0.16);
+}
+
+.guide-checklist-meter > span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--parch-ink) 0%, var(--witch-2) 100%);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.28s var(--ease-out);
+}
+
+.guide-checklist.is-complete .guide-checklist-meter > span {
+    background: linear-gradient(90deg, var(--witch-2) 0%, #3a7a5c 100%);
+}
+
+.guide-checklist .progress-storage-warning:not([hidden]) {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1rem;
+}
+
+.progress-storage-warning button {
+    padding: 0.625rem 0.85rem;
+    border: 1px solid var(--parch-ink-2);
+    border-radius: var(--radius);
+    background: rgb(255 255 255 / 0.25);
+    cursor: pointer;
+}
+
+.progress-storage-warning button:hover {
+    background: rgb(42 33 24 / 0.12);
+}
+
+.guide-all-chapters,
+.chapter-previous {
+    justify-content: flex-start;
+}
+
+.guide-all-chapters {
+    border-top: 1px solid var(--line);
+}
+
+.chapter-previous {
+    margin-top: 1rem;
+}
+
+.chapter-previous strong,
+.chapter-previous small {
+    display: block;
+}
+
+.chapter-previous small {
+    color: var(--bone-3);
+}
+
+/* Preserve the special chapters' illustrated explanations inside the same reading flow. */
+.crossroads-map {
+    position: relative;
+    max-width: 29rem;
+    margin-inline: auto;
+    overflow: hidden;
+    border: 1px solid var(--line-2);
+    border-top-color: var(--line-3);
+    border-radius: calc(var(--radius) + 0.15rem);
+    background: var(--surface-plaque-elevated);
+    box-shadow: var(--bevel-card);
+}
+
+.crossroads-map::before {
+    position: absolute;
+    z-index: 2;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule-gilded);
+    content: '';
+    pointer-events: none;
+}
+
+.crossroads-map figcaption {
+    position: relative;
+    display: grid;
+    gap: 0.375rem;
+    padding: 1rem 1.125rem;
+    border-top: 1px solid var(--line-2);
+    background: linear-gradient(180deg, rgb(13 24 24 / 0.92), rgb(9 17 18 / 0.96));
+}
+
+.crossroads-map figcaption span {
+    color: var(--bone-2);
+}
+
+.crossroads-map-environment {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.35;
+}
+
+.crossroads-map svg {
+    position: relative;
+    width: 100%;
+    height: auto;
+    color: var(--witch);
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+}
+
+.crossroads-map > ol {
+    position: absolute;
+    inset: 0 0 auto;
+    aspect-ratio: 720 / 640;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.crossroads-map > ol li {
+    position: absolute;
+    max-width: 40%;
+    padding: 0.3rem 0.55rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: rgb(8 15 16 / 0.9);
+    box-shadow: 0 0.25rem 0.75rem rgb(0 0 0 / 0.45);
+    color: var(--bone);
+    font-size: 0.875rem;
+    line-height: 1.2;
+    text-align: center;
+    transform: translate(-50%, -50%);
+}
+
+.crossroads-map .label-dialogue {
+    top: 8%;
+    left: 28%;
+}
+
+.crossroads-map .label-altar {
+    top: 25%;
+    left: 77%;
+}
+
+.crossroads-map .label-cauldron {
+    top: 60%;
+    left: 71%;
+    padding: 0.3rem 0.6rem;
+    border: 1px dashed color-mix(in srgb, var(--violet) 60%, var(--brass) 40%);
+    background: linear-gradient(155deg, rgb(42 29 56 / 0.92), rgb(44 33 21 / 0.92));
+    box-shadow:
+        inset 0 1px 0 rgb(210 176 108 / 0.22),
+        0 0.25rem 0.9rem rgb(146 131 185 / 0.28);
+    color: color-mix(in srgb, var(--brass-hi) 62%, var(--moon) 38%);
+}
+
+.crossroads-map .label-pool {
+    top: 94%;
+    left: 51%;
+}
+
+.crossroads-map .label-training {
+    top: 40%;
+    left: 21%;
+}
+
+.crossroads-route-base {
+    opacity: 0.18;
+    stroke-width: 8;
+}
+
+.crossroads-route-active {
+    stroke: var(--witch);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 14 8;
+    filter: url(#crossroads-glow);
+    animation: crossroads-route-flow 2.8s linear infinite;
+}
+
+@keyframes crossroads-route-flow {
+    from {
+        stroke-dashoffset: 0;
+    }
+
+    to {
+        stroke-dashoffset: -44;
+    }
+}
+
+.crossroads-center {
+    fill: rgb(155 216 175 / 0.15);
+}
+
+.hub-stop circle {
+    fill: var(--ink-2);
+    stroke: var(--brass);
+}
+
+.hub-stop.cauldron-stop circle {
+    stroke: color-mix(in srgb, var(--violet) 65%, var(--brass) 35%);
+    stroke-dasharray: 5 4;
+}
+
+.hub-stop {
+    color: var(--bone);
+}
+
+.hub-stop.cauldron-stop {
+    color: color-mix(in srgb, var(--violet) 55%, var(--brass) 45%);
+}
+
+.night-opening {
+    display: grid;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: center;
+}
+
+.night-opening > .subject-art {
+    width: 100%;
+    height: 19rem;
+}
+
+.night-opening-detail {
+    display: grid;
+    gap: 0.625rem;
+    margin-top: 1rem;
+}
+
+.night-opening-detail > span {
+    color: var(--bone-2);
+}
+
+.combat-constellation > ol,
+.resource-chain > ol,
+.door-choices {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.combat-constellation li,
+.resource-chain li,
+.door-choices article {
+    padding: 1.125rem;
+}
+
+.combat-constellation li:nth-child(1) {
+    --plaque-accent: var(--witch);
+}
+
+.combat-constellation li:nth-child(2) {
+    --plaque-accent: var(--brass);
+}
+
+.combat-constellation li:nth-child(3) {
+    --plaque-accent: var(--moon);
+}
+
+.combat-glyph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.25rem;
+    border: 1px solid var(--line-3);
+    border-radius: 50%;
+    background: var(--surface-plaque-brass);
+    box-shadow:
+        var(--bevel-top),
+        inset 0 -0.15rem 0.35rem rgb(0 0 0 / 0.45),
+        0 0.25rem 0.8rem rgb(0 0 0 / 0.32);
+}
+
+.combat-glyph svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+}
+
+.cast-glyph {
+    border-color: color-mix(in srgb, var(--witch) 46%, var(--line-3));
+    box-shadow:
+        inset 0 1px 0 rgb(155 216 175 / 0.22),
+        inset 0 -0.15rem 0.35rem rgb(0 0 0 / 0.45),
+        0 0 0.9rem var(--witch-glow);
+}
+
+.cast-glyph .glyph-halo {
+    stroke: var(--witch);
+    stroke-dasharray: 2.4 2.4;
+    stroke-width: 1.25;
+    opacity: 0.7;
+}
+
+.cast-glyph .glyph-sigil {
+    stroke: var(--witch);
+    stroke-width: 1.75;
+}
+
+.cast-glyph .glyph-accent {
+    stroke: #d0f4cb;
+    stroke-linecap: round;
+    stroke-width: 1.5;
+}
+
+.cast-glyph .glyph-core {
+    fill: var(--witch);
+}
+
+.attack-glyph {
+    border-color: color-mix(in srgb, var(--brass-hi) 50%, var(--line-3));
+    box-shadow:
+        inset 0 1px 0 rgb(237 212 151 / 0.26),
+        inset 0 -0.15rem 0.35rem rgb(0 0 0 / 0.45),
+        0 0 0.9rem var(--brass-glow);
+}
+
+.attack-glyph .glyph-arc {
+    fill: rgb(210 176 108 / 0.32);
+    stroke: var(--brass);
+    stroke-linejoin: round;
+    stroke-width: 1.3;
+}
+
+.attack-glyph .glyph-slash {
+    stroke: var(--brass-hi);
+    stroke-linecap: round;
+    stroke-width: 1.85;
+}
+
+.attack-glyph .glyph-spark {
+    fill: var(--brass-hi);
+}
+
+.sprint-glyph {
+    border-color: color-mix(in srgb, var(--moon) 44%, var(--line-3));
+    box-shadow:
+        inset 0 1px 0 rgb(212 215 238 / 0.22),
+        inset 0 -0.15rem 0.35rem rgb(0 0 0 / 0.45),
+        0 0 0.9rem var(--moon-glow);
+}
+
+.sprint-glyph .glyph-trail-back,
+.sprint-glyph .glyph-trail-low {
+    stroke: var(--violet);
+    stroke-linecap: round;
+    stroke-width: 1.45;
+    opacity: 0.85;
+}
+
+.sprint-glyph .glyph-trail-main,
+.sprint-glyph .glyph-chevron {
+    stroke: var(--moon);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.85;
+}
+
+.resource-chain .dialogue-link {
+    --plaque-accent: var(--witch);
+}
+
+.resource-chain .altar-link {
+    --plaque-accent: var(--brass);
+}
+
+.resource-chain .pool-link {
+    --plaque-accent: var(--sky);
+}
+
+.resource-chain .cauldron-link {
+    --plaque-accent: color-mix(in srgb, var(--violet) 65%, var(--brass) 35%);
+    background: linear-gradient(155deg, rgb(34 25 44 / 0.8), rgb(14 21 22 / 0.94));
+}
+
+.resource-chain .cauldron-link > span {
+    color: color-mix(in srgb, var(--brass-hi) 60%, var(--moon) 40%);
+}
+
+.door-choices .ash-door {
+    --plaque-accent: var(--brass);
+}
+
+.door-choices .heart-door {
+    --plaque-accent: var(--rose);
+}
+
+.combat-constellation strong,
+.resource-chain strong {
+    display: block;
+    margin-bottom: 0.375rem;
+}
+
+.resource-chain > ol,
+.door-choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.resource-chain li > span {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: var(--brass);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.door-choices {
+    margin-top: 1.25rem;
+}
+
+.door-choices .subject-art {
+    margin-bottom: 0.875rem;
+}
+
+.night-fallback,
+.crossroads-fallback {
+    margin-top: 1.5rem;
+}
+
+/* Fast track: the same reading head and rail, with observable conditions before each stage's actions. */
+.overview-threshold-copy h1 {
+    margin-bottom: 0.875rem;
+}
+
+.overview-route > header {
+    margin-bottom: 2rem;
+}
+
+.overview-route > header p {
+    margin-top: 0.875rem;
+    color: var(--bone-2);
+}
+
+.overview-stage + .overview-stage {
+    margin-top: 3rem;
+}
+
+.overview-stage {
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line-2);
+    scroll-margin-top: calc(var(--sticky-top) + 1rem);
+}
+
+.overview-stage > header {
+    display: grid;
+    grid-template-columns: 2.5rem 2.75rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+    margin-bottom: 1.5rem;
+}
+
+.overview-stage-number {
+    background: linear-gradient(180deg, var(--brass-hi) 0%, var(--brass) 56%, var(--brass-2) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 6px var(--brass-glow));
+    font-family: var(--f-display);
+    font-size: 2rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+}
+
+.overview-stage > header > .ph {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0.4rem;
+    border: 1px solid var(--line-3);
+    border-radius: 50%;
+    background: var(--surface-plaque-brass);
+    box-shadow:
+        var(--bevel-top),
+        inset 0 -0.15rem 0.35rem rgb(0 0 0 / 0.45),
+        0 0.25rem 0.85rem rgb(0 0 0 / 0.3);
+    color: var(--brass-hi);
+    font-size: 1.35rem;
+}
+
+.overview-stage > header > .ph::after {
+    position: absolute;
+    inset: 0.2rem;
+    border: 1px solid rgb(210 176 108 / 0.24);
+    border-radius: 50%;
+    content: '';
+    pointer-events: none;
+}
+
+.overview-stage > header h3 {
+    margin-block: 0.25rem 0.5rem;
+    font-family: var(--f-display);
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.overview-stage > header p,
+.overview-stage > header div > span {
+    color: var(--bone-2);
+}
+
+.overview-stage-priority,
+.overview-stage-lanes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin-block: 1.5rem;
+}
+
+.overview-stage-priority > section {
+    position: relative;
+    overflow: hidden;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--line);
+    border-left: 0.1875rem solid var(--priority-accent, var(--brass));
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+    box-shadow: var(--bevel-card);
+}
+
+.overview-stage-priority > section::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--rule-gilded);
+    content: '';
+    pointer-events: none;
+}
+
+.overview-stage-priority > .overview-priority--start {
+    --priority-accent: var(--witch);
+    border-color: rgb(155 216 175 / 0.24);
+    border-left-color: var(--witch);
+    background: linear-gradient(155deg, rgb(22 51 39 / 0.62), rgb(12 22 21 / 0.92) 70%);
+}
+
+.overview-stage-priority > .overview-priority--start > span {
+    color: var(--witch);
+}
+
+.overview-stage-priority > .overview-priority--advance {
+    --priority-accent: var(--brass);
+    border-color: rgb(210 176 108 / 0.26);
+    border-left-color: var(--brass);
+    background: linear-gradient(155deg, rgb(56 44 24 / 0.52), rgb(14 23 22 / 0.92) 70%);
+}
+
+.overview-stage-priority > .overview-priority--advance > span {
+    color: var(--brass-hi);
+}
+
+.overview-stage-priority > .overview-priority--defer {
+    --priority-accent: color-mix(in srgb, var(--rose) 55%, var(--violet) 45%);
+    border-color: rgb(186 146 178 / 0.26);
+    border-left-color: color-mix(in srgb, var(--rose) 55%, var(--violet) 45%);
+    background: linear-gradient(155deg, rgb(44 30 48 / 0.58), rgb(14 21 23 / 0.92) 72%);
+}
+
+.overview-stage-priority > .overview-priority--defer > span {
+    color: color-mix(in srgb, var(--rose) 70%, var(--moon) 30%);
+}
+
+.overview-stage-priority section > span {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--brass);
+    font-weight: 600;
+}
+
+.overview-stage-priority section p {
+    color: var(--bone-2);
+}
+
+.overview-stage-lane h4 {
+    margin-bottom: 0.75rem;
+    font-family: var(--f-display);
+    font-size: 1.4rem;
+}
+
+.overview-stage-lane ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.overview-stage-lane li {
+    display: grid;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.overview-stage-lane li > span {
+    color: var(--bone-2);
+}
+
+.overview-reference-group,
+.overview-step-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.overview-step-icon {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0.3rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque-brass);
+    color: var(--brass);
+}
+
+.overview-stage footer > span {
+    display: block;
+    margin-bottom: 0.625rem;
+    color: var(--brass);
+    font-weight: 600;
+}
+
+.overview-stage footer nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+.overview-stage footer a {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) 1rem;
+    gap: 0.875rem;
+    align-items: center;
+    padding: 0.875rem var(--hover-x);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+}
+
+.overview-stage footer a:hover {
+    background: var(--hover);
+}
+
+.overview-stage footer small {
+    color: var(--brass);
+}
+
+.overview-current-stage p {
+    margin-block: 0.875rem;
+    color: var(--bone-2);
+}
+
+.overview-current-stage .btn {
+    width: 100%;
+    white-space: normal;
+    padding-block: 0.5rem;
+}
+
+.overview-next {
+    display: grid;
+    margin-top: 2.5rem;
+}
+
+.overview-next a {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    justify-content: space-between;
+    padding: 1rem var(--hover-x);
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius);
+    text-decoration: none;
+}
+
+.overview-next a:hover {
+    background: var(--hover);
+}
+
+.overview-next span {
+    color: var(--bone-2);
+}
+
+@media (min-width: 1280px) {
+    .overview-stage-priority,
+    .overview-stage footer nav {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .overview-stage-lanes {
+        grid-template-columns: repeat(min(2, var(--lane-count)), minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1920px) {
+    .overview-stage-priority,
+    .overview-stage footer nav {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .overview-stage-lanes {
+        grid-template-columns: repeat(min(3, var(--lane-count)), minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 1279px) {
+    .guide-overview-rail,
+    .guide-chapter-rail {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .guide-chapter-rail > .guide-checklist {
+        grid-row: 1;
+    }
+
+    .guide-index-rail {
+        display: contents;
+    }
+
+    .guide-index-rail .progress-card {
+        order: -1;
+    }
+
+    .guide-index-rail .guide-milestones {
+        order: 1;
+    }
+}
+
+@media (max-width: 47.99rem) {
+    .milestone {
+        grid-template-columns: 2.65rem minmax(0, 1fr);
+        column-gap: 0.875rem;
+    }
+
+    .milestone .num {
+        width: 2.65rem;
+        height: 2.65rem;
+        font-size: 1.45rem;
+    }
+
+    .milestone .num::before {
+        inset: 0.2rem;
+    }
+
+    .milestone header {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    .milestone-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.375rem 1rem;
+        text-align: left;
+    }
+
+    .chapters a {
+        grid-template-columns: 1rem 1.5rem minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+
+    .chapters .state {
+        grid-column: 3;
+        text-align: left;
+    }
+
+    .chapters .state:empty {
+        display: none;
+    }
+
+    .firstdo-list,
+    .chapter-terms dl,
+    .door-choices,
+    .combat-constellation > ol,
+    .resource-chain > ol,
+    .guide-overview-rail,
+    .guide-chapter-rail {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .chapter-terms dl {
+        display: block;
+    }
+
+    .chapter-action-plan .sec-head {
+        align-items: flex-start;
+    }
+
+    .chapter-action-plan .aside {
+        margin-inline-start: -0.85rem;
+    }
+
+    .night-opening {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .night-opening > .subject-art {
+        width: 12rem;
+        height: 17rem;
+        justify-self: center;
+    }
+
+    .chapter-loadout dl > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+
+    .chapter-reading .reader-steps > li {
+        grid-template-columns: 1.75rem minmax(0, 1fr);
+        gap: 0.65rem;
+        padding-inline: 0.5rem;
+    }
+
+    .chapter-reading .reader-steps > li::before {
+        font-size: 1.35rem;
+    }
+
+    .overview-stage > header {
+        grid-template-columns: 2.25rem minmax(0, 1fr);
+        gap: 0.75rem;
+    }
+
+    .overview-stage-number {
+        font-size: 1.65rem;
+    }
+
+    .overview-stage > header > .ph {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .chapters a,
+    .progress-card .bar span,
+    .guide-checklist-meter > span {
+        transition: none;
+    }
+
+    .crossroads-route-active {
+        animation: none;
+        stroke-dasharray: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .milestone .num-glyph,
+    .firstdo-list a > span:first-child,
+    .chapter-reading .reader-steps > li::before,
+    .overview-stage-number {
+        background: none;
+        color: CanvasText;
+        filter: none;
+    }
+}

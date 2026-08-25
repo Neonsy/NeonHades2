@@ -1,0 +1,25 @@
+---
+type ChapterContentItem = {
+    href: string;
+    label: string;
+};
+
+type Props = {
+    items: ChapterContentItem[];
+};
+
+const { items } = Astro.props;
+---
+
+<nav class='rail-block chapter-contents' aria-label='In this chapter'>
+    <h2 class='rail-title'>In this chapter</h2>
+    <ol class='rail-toc'>
+        {
+            items.map((item) => (
+                <li>
+                    <a href={item.href}>{item.label}</a>
+                </li>
+            ))
+        }
+    </ol>
+</nav>

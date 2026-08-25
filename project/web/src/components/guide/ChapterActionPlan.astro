@@ -1,0 +1,36 @@
+---
+import type { GuideChapter } from '../../content/guide';
+
+type Props = {
+    chapter: GuideChapter;
+};
+
+const { chapter } = Astro.props;
+const stepsId =
+    chapter.id === 'the-first-night'
+        ? 'room-by-room'
+        : chapter.id === 'first-return'
+          ? 'first-return-circuit'
+          : 'actions';
+---
+
+<section class='chapter-action-plan sec reveal' aria-labelledby='chapter-action-plan-title'>
+    <header class='sec-head'>
+        <h2 id='chapter-action-plan-title'>Do these first</h2>
+        <a class='aside link' href={`#${stepsId}`}>Full steps below</a>
+    </header>
+    <ol class='firstdo-list'>
+        {
+            chapter.steps.map((step, index) => (
+                <li>
+                    <a href={`#${stepsId}-step-${index + 1}`}>
+                        <>
+                            <span aria-hidden='true'>{String(index + 1).padStart(2, '0')}</span>
+                            <span>{step.title}</span>
+                        </>
+                    </a>
+                </li>
+            ))
+        }
+    </ol>
+</section>

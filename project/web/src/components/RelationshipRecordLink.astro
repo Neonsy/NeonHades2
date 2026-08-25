@@ -1,0 +1,30 @@
+---
+import { getRecordLinkLabel, recordHref, recordTypeLabel, type PublicationRecord } from '../lib/publication';
+import { getRecordSubjectArt } from '../lib/subject-art';
+import SubjectArtwork from './SubjectArtwork.astro';
+import RatingMark from './RatingMark.astro';
+import { recordRating } from '../lib/presentation-record-rating';
+
+type Props = {
+    record: PublicationRecord;
+    rating?: string;
+    detail?: string;
+};
+
+const { record, rating: explicitRating, detail } = Astro.props;
+const rating = explicitRating ?? recordRating(record)?.rating;
+---
+
+<a
+    class='record-link relationship-record-link'
+    style={`--ledger-cols:var(--relationship-art-size, 3.25rem) minmax(0, 1fr) ${rating ? 'auto ' : ''}0.875rem;--ledger-cols-narrow:var(--relationship-art-size, 2.75rem) minmax(0, 1fr)${rating ? ' auto' : ''}`}
+    href={recordHref(record)}
+    data-record-type={recordTypeLabel(record.recordType)}>
+    <SubjectArtwork subject={getRecordSubjectArt(record)} size='row' class='row-art' />
+    <span class='relationship-record-link__copy'>
+        <strong class='title'>{getRecordLinkLabel(record)}</strong>
+        <span class='desc'>{detail ?? recordTypeLabel(record.recordType)}</span>
+    </span>
+    {rating && <RatingMark rating={rating} size='sm' />}
+    <i class='ph ph-arrow-right go' aria-hidden='true'></i>
+</a>

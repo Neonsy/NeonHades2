@@ -1,0 +1,45 @@
+---
+import SubjectArtwork from '../SubjectArtwork.astro';
+import RecordIndex from './RecordIndex.astro';
+import { divineThemeStyle } from '../../lib/divine-theme';
+import type { CollectionGroup } from '../../lib/collection-view-model/rows';
+import type { PeekBodies } from '../../lib/collection-view-model/peek-bodies';
+type Props = { groups: CollectionGroup[]; slug: string; title: string; virtualizeIndex?: boolean; bodies: PeekBodies };
+const { groups, slug, title, virtualizeIndex = false, bodies } = Astro.props;
+---
+
+<div class='collection-groups'>
+    {
+        groups.map((group) => (
+            <details
+                class='godsec collection-group'
+                id={group.id}
+                data-record-group
+                data-group={group.id}
+                style={group.theme ? divineThemeStyle(group.theme) : undefined}
+                open>
+                <summary class='sticky-head'>
+                    <SubjectArtwork
+                        subject={group.art}
+                        size={group.art.kind === 'character' ? 'portrait' : 'row'}
+                        class='portrait portrait-lg'
+                    />
+                    <h2>{group.name}</h2>
+                    <span class='count' data-group-count>
+                        {group.rows.length} {group.rows.length === 1 ? 'record' : 'records'}
+                    </span>
+                    <i class='ph ph-caret-down' aria-hidden='true' />
+                </summary>
+                {group.rule && <p class='collection-group-rule'>{group.rule}</p>}
+                <RecordIndex
+                    bodies={bodies}
+                    rows={group.rows}
+                    slug={slug}
+                    title={title}
+                    groupId={group.id}
+                    virtualizeIndex={virtualizeIndex && group.rows.length >= 8}
+                />
+            </details>
+        ))
+    }
+</div>

@@ -1,0 +1,317 @@
+---
+import { guideChapters, guideMilestones } from '../content/guide';
+import { getChapterProgressChecks } from '../content/guide-progress';
+import { collectionSlug, featuredCollections } from '../content/knowledge';
+import RatingMark from '../components/RatingMark.astro';
+import SubjectArtwork from '../components/SubjectArtwork.astro';
+import ContentLayout from '../layouts/ContentLayout.astro';
+import { getPublication, getRecord, isReaderFacingRecord, pageHref, recordHref } from '../lib/publication';
+import { siteWeapons } from '../lib/site-navigation';
+import { getCollectionSubjectArt, getRecordSubjectArt, getSubjectArt, requireSubjectArt } from '../lib/subject-art';
+import { getSteamPatch } from '../lib/steam-patches';
+
+const publication = getPublication();
+const { steamBuildId } = publication.source;
+const steamPatch = getSteamPatch(steamBuildId);
+const collections = publication.pages.filter(
+    (page) =>
+        page.pageKind === 'reference' &&
+        page.recordKeys.some((key) => {
+            const record = getRecord(key);
+            return record && isReaderFacingRecord(record);
+        })
+);
+/* Counts only the records the detail route builds, matching getStaticPaths in knowledge/records/[...slug].astro. */
+const detailRecordCount = publication.records.filter(
+    (record) =>
+        isReaderFacingRecord(record) &&
+        record.public?.presentation === 'detail' &&
+        recordHref(record).startsWith('/knowledge/records/')
+).length;
+const tierListCount = publication.pages.filter((page) => page.pageKind === 'tier-list').length;
+const weapons = siteWeapons;
+const aspectBuildCount = weapons.reduce((count, weapon) => count + weapon.aspects.length, 0);
+const crossroads = getRecord('world-progression/region:Home');
+if (!crossroads) throw new Error('The home starting points require the Crossroads publication record.');
+const collectionArtwork = (slug: string) => {
+    if (slug === 'relationships') return requireSubjectArt('Nectar');
+    if (slug === 'prophecies') return requireSubjectArt('Fate Fabric');
+    if (slug === 'resources') return getSubjectArt('Mati') ?? getCollectionSubjectArt(slug);
+    return getCollectionSubjectArt(slug);
+};
+const startingPoints = [
+    {
+        title: 'Crossroads return checklist',
+        detail: 'Process conversations, recipes, permanent upgrades, gifts, and the next-night target.',
+        href: recordHref(crossroads),
+        label: crossroads.public?.typeLabel ?? 'Region',
+        art: requireSubjectArt('Ashes'),
+    },
+    ...featuredCollections.map((item) => {
+        const page = collections.find((collection) => collectionSlug(collection) === item.slug);
+        if (!page) throw new Error(`The home starting points require the ${item.slug} collection.`);
+        return { ...item, href: pageHref(page), label: page.title, art: collectionArtwork(item.slug) };
+    }),
+];
+const firstChapters = guideChapters.slice(0, 7);
+---
+
+<ContentLayout
+    title='NeonHades2'
+    documentTitle={`Hades 2 Guide (${steamPatch.releasedOn.slice(0, 4)}): Post-v1.0 Builds & Walkthrough`}
+    description={`Hades 2 guides for the full release: walkthrough, builds, tier lists and unlocks. Verified against ${steamPatch.name}.`}
+    steamBuildId={steamBuildId}
+    surface='home'
+    shell='topbar'>
+    <section class='home-hero' aria-labelledby='home-title'>
+        <div class='home-hero-copy'>
+            <h1 id='home-title'>Know what to do <em>next</em> in Hades II.</h1>
+            <p class='lead home-introduction'>
+                A walkthrough in the order the game unfolds, a build for every aspect, and a reference checked against
+                the current patch.
+            </p>
+            <form
+                class='home-direct-search'
+                action='/knowledge/#search'
+                role='search'
+                aria-label='Search the Hades II guide'>
+                <label class='visually-hidden' for='home-query'>Search the guide</label>
+                <i class='ph ph-magnifying-glass' aria-hidden='true'></i>
+                <input
+                    id='home-query'
+                    name='q'
+                    type='search'
+                    placeholder='A Boon, a weapon, a question…'
+                    aria-controls='search-results'
+                    autocomplete='off'
+                />
+                <button type='submit' aria-label='Search'><i class='ph ph-arrow-right' aria-hidden='true'></i></button>
+            </form>
+            <div class='home-search-response' hidden>
+                <p id='search-status' class='search-status' aria-live='polite'></p>
+                <ol id='search-results' class='search-results' hidden></ol>
+            </div>
+            <nav class='ledger doors' aria-label='Choose how to use NeonHades2'>
+                <a class='home-route' href='/guide/'>
+                    <span
+                        ><span class='title'>Follow the game in order</span><span class='desc'
+                            >The walkthrough: a clear next step from the opening room to the final loose end.</span
+                        ></span
+                    >
+                    <span class='count'
+                        ><span>{guideChapters.length} chapters</span><span>{guideMilestones.length} milestones</span
+                        ></span
+                    >
+                    <i class='ph ph-arrow-right go' aria-hidden='true'></i>
+                </a>
+                <a class='home-route' href='/knowledge/'>
+                    <span
+                        ><span class='title'>Look up one exact answer</span><span class='desc'
+                            >Boons, unlocks, materials, relationships, and the connections that make a run work.</span
+                        ></span
+                    >
+                    <span class='count'
+                        ><span>{collections.length} collections</span><span
+                            >{detailRecordCount.toLocaleString('en-US')} record pages</span
+                        ></span
+                    >
+                    <i class='ph ph-arrow-right go' aria-hidden='true'></i>
+                </a>
+                <a class='home-route' href='/knowledge/builds/'>
+                    <span
+                        ><span class='title'>Play a plan for your aspect</span><span class='desc'
+                            >The moves, the loadout, and what to take when the first choice does not appear.</span
+                        ></span
+                    >
+                    <span class='count'
+                        ><span>{weapons.length} weapons</span><span>{aspectBuildCount} aspect builds</span></span
+                    >
+                    <i class='ph ph-arrow-right go' aria-hidden='true'></i>
+                </a>
+                <a class='home-route' href='/knowledge/tier-lists/'>
+                    <span
+                        ><span class='title'>Compare what belongs together</span><span class='desc'
+                            >Contextual tier lists with the reasons and limits beside each rating.</span
+                        ></span
+                    >
+                    <span class='count'>{tierListCount} lists</span>
+                    <i class='ph ph-arrow-right go' aria-hidden='true'></i>
+                </a>
+            </nav>
+            <p class='small faint home-source'>
+                Verified against <a
+                    href={steamPatch.url}
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    data-steam-build={steamBuildId}>
+                    {steamPatch.name} ({steamPatch.releasedOn})<span class='visually-hidden'>
+                        (opens in a new tab)</span
+                    >
+                </a>
+            </p>
+        </div>
+        <figure class='home-hecate'>
+            <img
+                class='home-scene-hecate'
+                src='/art/characters/portraits/hecate.webp'
+                width='1600'
+                height='1389'
+                alt='Hecate, the witch of the Crossroads'
+                loading='eager'
+                fetchpriority='high'
+                decoding='async'
+                data-parallax='14'
+            />
+        </figure>
+    </section>
+
+    <section class='sec home-starts reveal' aria-labelledby='starts-title'>
+        <div class='sec-head'>
+            <div>
+                <h2 id='starts-title'>Start where the question is</h2><p class='muted'>Six places readers go first.</p>
+            </div>
+            <div class='aside'><a href='/knowledge/'>All {collections.length} collections</a></div>
+        </div>
+        <ul class='ledger home-starting-points'>
+            {
+                startingPoints.map((point) => (
+                    <li>
+                        <a href={point.href}>
+                            <SubjectArtwork subject={point.art} size='row' />
+                            <span class='title'>{point.title}</span>
+                            <span class='desc'>{point.detail}</span>
+                            <span class='tag'>{point.label}</span>
+                            <i class='ph ph-arrow-right go' aria-hidden='true' />
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
+    </section>
+
+    <section class='sec home-first-nights reveal' aria-labelledby='nights-title'>
+        <div class='sec-head'>
+            <div>
+                <h2 id='nights-title'>The first nights, in order</h2><p class='muted'>
+                    Seven chapters that carry a fresh save through its first two milestones.
+                </p>
+            </div>
+            <div class='aside home-nights-links'>
+                <a href='/guide/overview/'>Progression fast track</a>
+                <span aria-hidden='true'>·</span>
+                <a href='/guide/'>All {guideChapters.length} chapters</a>
+            </div>
+        </div>
+        <div class='home-nights'>
+            <ol class='ledger home-chapters'>
+                {
+                    firstChapters.map((chapter, index) => (
+                        <li>
+                            <a
+                                href={`/guide/${chapter.id}/`}
+                                data-home-chapter
+                                data-chapter-id={chapter.id}
+                                data-checks={JSON.stringify(
+                                    getChapterProgressChecks(chapter).map((check) => check.id)
+                                )}>
+                                <svg class='moon' viewBox='0 0 16 16' aria-hidden='true'>
+                                    <circle class='rim' cx='8' cy='8' r='6.4' />
+                                    <path class='fill home-moon-partial' d='M8 3.4a4.6 4.6 0 0 1 0 9.2Z' />
+                                    <circle class='fill home-moon-complete' cx='8' cy='8' r='4.6' />
+                                </svg>
+                                <span class='idx'>{String(index + 1).padStart(2, '0')}</span>
+                                <span class='home-chapter-copy'>
+                                    <>
+                                        <span class='title'>{chapter.title}</span>
+                                        <span class='desc'>{chapter.objective}</span>
+                                        <span class='small faint home-chapter-state' data-home-chapter-state />
+                                    </>
+                                </span>
+                                <i class='ph ph-arrow-right go' aria-hidden='true' />
+                            </a>
+                        </li>
+                    ))
+                }
+            </ol>
+            <figure class='home-nights-art' aria-hidden='true'>
+                <img
+                    src='/art/scenes/first-night-route.svg'
+                    width='1000'
+                    height='820'
+                    alt=''
+                    loading='lazy'
+                    decoding='async'
+                />
+            </figure>
+        </div>
+    </section>
+
+    <section class='sec home-builds reveal' aria-labelledby='builds-title'>
+        <div class='sec-head'>
+            <div>
+                <h2 id='builds-title'>Builds you can actually play</h2><p class='muted'>
+                    Each aspect has one plan, and the letter beside its name is that plan's overall rating.
+                </p>
+            </div>
+            <div class='aside'><a href='/knowledge/builds/'>All {aspectBuildCount} aspect builds</a></div>
+        </div>
+        <ul class='home-weapons'>
+            {
+                weapons.map((weapon) => (
+                    <li class='home-weapon-row'>
+                        <SubjectArtwork subject={getRecordSubjectArt(weapon.guide)} size='row' />
+                        <div class='home-weapon-name'>
+                            <>
+                                <h3>{weapon.name}</h3>
+                                <p class='small faint'>{weapon.aspects.length} aspects</p>
+                            </>
+                        </div>
+                        <ul class='home-aspects' aria-label={`${weapon.name} aspect builds`}>
+                            {weapon.aspects.map((aspect) => (
+                                <li>
+                                    <a href={aspect.href} class='rate-row'>
+                                        <RatingMark rating={aspect.rating} size='sm' />
+                                        <span>{aspect.name}</span>
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </li>
+                ))
+            }
+        </ul>
+    </section>
+
+    <script>
+        import '../scripts/knowledge-search';
+        import { $guideProgress, readGuideProgress } from '../lib/guide-progress-store';
+
+        const chapters = [...document.querySelectorAll<HTMLAnchorElement>('[data-home-chapter]')];
+        const updateProgress = (): void => {
+            const progress = readGuideProgress();
+            for (const chapter of chapters) {
+                const checks: string[] = JSON.parse(chapter.dataset.checks ?? '[]');
+                const completed = checks.filter((id) => progress?.completedChecks[id]).length;
+                const complete = checks.length > 0 && completed === checks.length;
+                chapter.dataset.progress = complete ? 'complete' : completed > 0 ? 'active' : 'empty';
+                const state = chapter.querySelector<HTMLElement>('[data-home-chapter-state]');
+                if (state) {
+                    state.textContent = !progress
+                        ? 'Saved progress unavailable'
+                        : complete
+                          ? 'Complete'
+                          : completed > 0
+                            ? `${completed} of ${checks.length} complete`
+                            : '';
+                }
+            }
+        };
+        let unsubscribe = $guideProgress.subscribe(updateProgress);
+        window.addEventListener('pagehide', () => unsubscribe());
+        window.addEventListener('pageshow', (event) => {
+            if (event.persisted) {
+                unsubscribe = $guideProgress.subscribe(updateProgress);
+            }
+        });
+    </script>
+</ContentLayout>

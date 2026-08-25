@@ -1,0 +1,113 @@
+@media (max-width: 80rem) {
+    .build-view-control {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .build-view-tabs,
+    .build-goal-switch {
+        justify-self: start;
+    }
+}
+@media (max-width: 48rem) {
+    .build-view-tabs,
+    .build-goal-switch {
+        width: 100%;
+    }
+    .build-view-tabs a {
+        flex: 1;
+        gap: 0.4rem;
+        padding-inline: 0.65rem;
+    }
+    .build-view-tabs .ph {
+        display: none;
+    }
+    .build-plan-summary,
+    .build-plan-notes {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .build-verdict {
+        display: none;
+    }
+    .build-plan-overview > header {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .build-plan-sequence .sequence {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .keepsake-plan > ol,
+    .useful-tier-grid,
+    .rare-targets {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .keepsake-plan li:not(:last-child)::after {
+        display: none;
+    }
+    .build-compare-drawer > summary {
+        flex-wrap: wrap;
+        padding: 0.75rem 0.9rem;
+    }
+    .build-compare-body {
+        padding: 0 0.9rem 0.9rem;
+    }
+    .build-compare-table,
+    .build-compare-table tbody,
+    .build-compare-table tr,
+    .build-compare-table th,
+    .build-compare-table td {
+        display: block;
+        width: 100%;
+    }
+    .build-compare-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+    .build-compare-table tbody tr {
+        padding: 0.65rem 0;
+        border-bottom: 1px solid var(--line);
+    }
+    .build-compare-table tbody tr:last-child {
+        border-bottom: 0;
+    }
+    .build-compare-table tbody th,
+    .build-compare-table tbody td {
+        padding: 0.25rem 0;
+        border-bottom: 0;
+    }
+    .build-compare-table tbody td[data-differs] {
+        padding: 0.35rem 0.55rem;
+        border-radius: var(--radius-s);
+    }
+    .build-compare-table tbody td[data-label]::before {
+        display: block;
+        margin-bottom: 0.15rem;
+        color: var(--bone-3);
+        content: attr(data-label);
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .run-tracker-reset {
+        margin-left: 0;
+    }
+    .pri li {
+        grid-template-columns: 1.5rem minmax(0, 1fr);
+        gap: 0.35rem 0.75rem;
+    }
+    .pri span {
+        grid-column: 2;
+    }
+    .build-goal-content > :is(header, section, .build-goal-sheet, nav) + section {
+        margin-top: 2.75rem;
+    }
+}
+
+@media (max-width: 760px) {
+    .build-detail-head .build-head-note {
+        grid-column: 1 / -1;
+    }
+}

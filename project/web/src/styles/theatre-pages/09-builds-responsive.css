@@ -1,0 +1,52 @@
+@media (max-width: 64rem) {
+    .builds-workshop {
+        grid-template-columns: minmax(0, 1fr) 14rem;
+    }
+    .weapon-line {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (max-width: 48rem) {
+    .builds-workshop {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .builds-workshop-art {
+        max-width: 17rem;
+        justify-self: end;
+        margin-top: -1.5rem;
+    }
+    .builds-workshop-art figcaption {
+        text-align: right;
+    }
+    .build-weapon-picks .toolbar-row {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-block: 0.15rem;
+    }
+    .build-weapon-picks .build-filter-row {
+        flex-wrap: wrap;
+        overflow-x: visible;
+    }
+    .build-quick-filters {
+        width: 100%;
+    }
+    .build-quick-filters button {
+        flex: 1 1 auto;
+        padding-inline: 0.65rem;
+    }
+    .build-weapon-picks .toggle {
+        flex: none;
+    }
+    .aspect-catalogue,
+    .weapon-comparison > ol {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .sequence {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .aspect-unlock-overview article {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+}

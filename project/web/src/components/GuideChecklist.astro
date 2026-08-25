@@ -1,0 +1,62 @@
+---
+import type { GuideChapter } from '../content/guide';
+import { getChapterProgressChecks } from '../content/guide-progress';
+
+type Props = { chapter: GuideChapter; title: string };
+
+const { chapter, title } = Astro.props;
+const checks = getChapterProgressChecks(chapter);
+---
+
+<section
+    id='progress'
+    class='guide-checklist rail-card parch'
+    data-guide-checklist
+    data-chapter-id={chapter.id}
+    aria-labelledby='progress-title'>
+    <header>
+        <div class='guide-checklist-heading'>
+            <h2 id='progress-title'>{title}</h2>
+            <div class='guide-checklist-status'>
+                <p class='guide-checklist-count' aria-live='polite'>
+                    <strong data-complete-count>0</strong> of {checks.length}
+                </p>
+                <span class='guide-checklist-seal' data-checklist-seal hidden>Chapter ready</span>
+            </div>
+            <div class='guide-checklist-meter' aria-hidden='true'><span data-checklist-meter></span></div>
+        </div>
+    </header>
+
+    <div class='progress-storage-warning' data-progress-warning hidden>
+        <p>Your saved guide progress could not be read. It has not been replaced.</p>
+        <button type='button' data-reset-progress>Start a new local checklist</button>
+    </div>
+
+    <ul class='checklist'>
+        {
+            checks.map((check) => (
+                <li>
+                    <label>
+                        <input type='checkbox' data-progress-check={check.id} />
+                        <span class='box' aria-hidden='true' />
+                        <span>{check.label}</span>
+                    </label>
+                </li>
+            ))
+        }
+    </ul>
+</section>
+
+<script>
+    import { startGuideChecklist } from '../scripts/guide-checklist-runtime';
+
+    const roots = [...document.querySelectorAll<HTMLElement>('[data-guide-checklist]')];
+    let cleanups = roots.map(startGuideChecklist);
+    window.addEventListener('pagehide', () => {
+        cleanups.forEach((cleanup) => cleanup());
+        cleanups = [];
+    });
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) cleanups = roots.map(startGuideChecklist);
+    });
+</script>

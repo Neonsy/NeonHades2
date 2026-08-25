@@ -1,0 +1,374 @@
+/* Collection rows share the shell's 52rem stacking threshold. */
+@media (max-width: 52rem), (min-width: 1101px) and (max-width: 1400px) {
+    table.collection-rows,
+    table.collection-rows tbody {
+        display: block;
+    }
+    table.collection-rows thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+    /*
+     * A stacked row is composed, not a spec sheet. It is two columns: the icon spans the row's lines, and beside it
+     * sit the name and value disc, then the effect, then the facts as one line of running text. Each fact keeps a
+     * quiet inline label, and a middle dot ends the fact before it.
+     */
+    table.collection-rows tr,
+    .record-index-viewport.is-virtualized table.collection-rows tr {
+        display: block;
+        border-bottom: 1px solid var(--line);
+    }
+    /*
+     * The first column is the 2.75rem icon and a 0.75rem gap inside the row's padding. The selector outranks the
+     * shell's stacked link-row padding in 00-shared.css, table.grid tr:has(.row-link).
+     */
+    table.collection-rows.grid tbody tr {
+        min-height: 4.25rem;
+        padding: 0.75rem var(--hover-x) 0.75rem calc(var(--hover-x) + 3.5rem);
+    }
+    table.collection-rows :is(th, td),
+    table.collection-rows :is(th, td):nth-child(n),
+    table.collection-rows :is(th, td):first-child,
+    table.collection-rows :is(th, td):last-child {
+        display: block;
+        width: auto;
+        padding: 0;
+        border: 0;
+        text-align: left;
+    }
+    /* The stacked row is the hover surface, as the shell does for stacked tables on phones. */
+    table.collection-rows tbody tr:has(.row-link):hover {
+        padding: 0.75rem var(--hover-x) 0.75rem calc(var(--hover-x) + 3.5rem);
+        border-radius: 0.45rem;
+        background: var(--hover);
+    }
+    table.collection-rows tbody tr:has(.row-link):hover td {
+        background: none;
+    }
+    table.collection-rows td.name {
+        margin-bottom: 0.35rem;
+    }
+    /* A rated row's name line is as tall as the disc and leaves it 0.6rem beside the text. */
+    table.collection-rows tr:has(> td.r > .rate) td.name {
+        display: flex;
+        align-items: center;
+        min-height: 1.5rem;
+        padding-right: 2.1rem;
+    }
+    /* The disc ends the name line. Clicks pass through it to the whole-row link. */
+    table.collection-rows td.r {
+        position: absolute;
+        top: 0.75rem;
+        right: var(--hover-x);
+        display: flex;
+        align-items: center;
+        height: 1.5rem;
+        pointer-events: none;
+    }
+    table.collection-rows td.collection-row-effect {
+        margin-bottom: 0.3rem;
+    }
+    table.collection-rows td:is(.collection-row-cell, .collection-row-needs) {
+        display: inline;
+        color: var(--bone-2);
+        font-size: 0.875rem;
+    }
+    /*
+     * A label never wraps away from its value: a count keeps its label, and a cost keeps its first amount while later
+     * amounts wrap one at a time. The peek inside a count resets its own wrapping.
+     */
+    table.collection-rows td:has(> :is(.needs, .resource-amounts)) {
+        white-space: nowrap;
+    }
+    table.collection-rows td:empty {
+        display: none;
+    }
+    table.collection-rows td .resource-amounts {
+        display: inline;
+        white-space: normal;
+    }
+    table.collection-rows td .resource-token {
+        display: inline-flex;
+        vertical-align: middle;
+    }
+    table.collection-rows td .resource-token:not(:last-child) {
+        margin-right: 0.85rem;
+    }
+    table.collection-rows td[data-label]:not(.name, .r)::before {
+        display: inline;
+        color: var(--bone-3);
+        content: attr(data-label) '\a0';
+        font-size: 0.8125rem;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    table.collection-rows
+        td:is(.collection-row-cell, .collection-row-needs):not(:empty)
+        ~ td:is(.collection-row-cell, .collection-row-needs)::before {
+        content: '\a0· ' attr(data-label) '\a0';
+    }
+    table.collection-rows td.collection-row-effect[data-label]::before,
+    table.collection-rows td.collection-row-cell[data-label='Kind']::before {
+        display: none;
+    }
+    /* The icon leaves the name line and fills the first column from the row's top padding. */
+    table.collection-rows .collection-row-identity {
+        display: block;
+    }
+    table.collection-rows .collection-row-identity .subject-art {
+        position: absolute;
+        top: 0.75rem;
+        left: var(--hover-x);
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+}
+@media (max-width: 52rem) {
+    .collection-head h1 {
+        /* The longest title word, Achievements, is 5.75em wide and must fit the 320px reading rail. */
+        font-size: min(3.1rem, 14.5vw);
+    }
+    .collection-head .meta {
+        gap: 0.4rem;
+    }
+    .collection-purpose {
+        padding: 0.85rem 1rem;
+    }
+    .collection-questions {
+        display: grid;
+        gap: 0.3rem;
+    }
+    .collection-toolbar {
+        gap: 0.2rem;
+        padding-block: 0.4rem;
+    }
+    .collection-toolbar .toolbar-row {
+        gap: 0.35rem;
+    }
+    .collection-toolbar .filter {
+        padding-block: 0.25rem;
+    }
+    .collection-filter-control {
+        flex: 1 1 100%;
+        max-width: none;
+    }
+    .collection-toolbar .collection-kind-controls {
+        display: none;
+    }
+    .collection-kind-disclosure {
+        display: block;
+        margin-bottom: 0.75rem;
+    }
+    .collection-kind-disclosure > summary {
+        padding: 0.65rem 0.85rem;
+        border-radius: var(--radius);
+        cursor: pointer;
+    }
+    .collection-kind-disclosure > summary:hover {
+        padding: 0.65rem 0.85rem;
+        background: var(--hover);
+    }
+    .collection-kind-disclosure .collection-kind-controls {
+        padding: 0.5rem 0.85rem;
+    }
+    .collection-group-controls,
+    .collection-element-controls {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        padding-right: 1.5rem;
+        mask-image: linear-gradient(90deg, #000 0%, #000 calc(100% - 1.5rem), transparent 100%);
+    }
+    .collection-group-controls .toggle,
+    .collection-kind-controls .toggle,
+    .collection-element-controls .toggle {
+        padding-block: 0.3rem;
+    }
+    .godsec > summary {
+        grid-template-columns: 2.5rem minmax(0, 1fr) auto 0.75rem;
+        gap: 0.5rem;
+        padding-block: 0.5rem;
+    }
+    .godsec .portrait-lg {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+    .godsec > summary > h2 {
+        font-size: 1.3rem;
+    }
+    .godsec > summary > .count {
+        font-size: 0.8125rem;
+    }
+    /*
+     * Boon rows: the icon in the first column, then the name and value disc, the effect, and slot, element, and needs
+     * as one line beside it. Slot comes before the effect in the table, so the row is a wrapping flex line that
+     * reorders its cells.
+     */
+    table.boon-grid.grid tr {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem 0;
+        min-height: 4.25rem;
+        padding: 0.75rem var(--hover-x) 0.75rem calc(var(--hover-x) + 3.5rem);
+    }
+    table.boon-grid.grid th {
+        width: auto;
+    }
+    table.boon-grid.grid td {
+        flex: none;
+        max-width: 100%;
+        padding: 0;
+    }
+    table.boon-grid.grid td.name {
+        flex: 1 1 0;
+        min-width: 0;
+    }
+    table.boon-grid.grid td.boon-value {
+        order: 1;
+        padding: 0 0 0 0.6rem;
+    }
+    table.boon-grid.grid td.boon-effect {
+        order: 2;
+        flex-basis: 100%;
+    }
+    table.boon-grid.grid td:is(.boon-slot, .boon-element, .boon-needs) {
+        order: 3;
+        color: var(--bone-3);
+        font-size: 0.875rem;
+    }
+    table.boon-grid.grid .boon-element-pill {
+        padding: 0.08rem 0.45rem;
+        font-size: 0.8125rem;
+    }
+    table.boon-grid.grid td:empty {
+        display: none;
+    }
+    table.boon-grid.grid td[data-label]:not(.name, .r)::before {
+        display: none;
+    }
+    table.boon-grid.grid td:is(.boon-element, .boon-needs):not(:empty)::before {
+        display: inline;
+        color: var(--bone-3);
+        content: '\a0· ';
+        font-size: inherit;
+        font-weight: 400;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+    .boon-grid .thumb {
+        display: block;
+    }
+    .boon-grid .thumb > .subject-art {
+        position: absolute;
+        top: 0.75rem;
+        left: var(--hover-x);
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .boon-grid .rate {
+        margin-top: 0;
+    }
+    .boon-eligibility-guide > div,
+    .weapon-family-grid,
+    .story-codex-grid,
+    .story-destinations {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .boon-eligibility-guide article {
+        padding: 1.125rem;
+    }
+    table.economy-grid.grid tbody th,
+    table.economy-grid.grid :is(th, td):first-child,
+    table.economy-grid.grid :is(th, td):last-child {
+        display: block;
+        grid-column: 1 / -1;
+        padding: 0;
+        border: 0;
+        width: auto;
+    }
+    table.economy-grid.grid tbody tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.6rem;
+    }
+    table.economy-grid.grid td {
+        padding: 0;
+    }
+    table.economy-grid.grid td[data-label]:not(.name, .r)::before {
+        display: block;
+        white-space: normal;
+        letter-spacing: 0;
+        font-size: 0.8125rem;
+        text-transform: none;
+    }
+    table.economy-grid.grid tbody tr:hover th {
+        padding: 0;
+        background: transparent;
+    }
+    /* Resource rows: the named resource on the first line, then its facts as one line with quiet labels. */
+    table.economy-rows.grid tbody tr {
+        display: block;
+    }
+    table.economy-rows.grid tbody th {
+        margin-bottom: 0.35rem;
+    }
+    table.economy-rows.grid td,
+    table.economy-rows.grid td:last-child {
+        display: inline;
+        color: var(--bone-2);
+        font-size: 0.875rem;
+    }
+    table.economy-rows.grid td:empty {
+        display: none;
+    }
+    table.economy-rows.grid td .resource-token {
+        vertical-align: middle;
+    }
+    /* A row named by a resource puts its icon in a first column beside the name and the facts. */
+    table.economy-rows.grid tbody tr:has(.economy-identity) {
+        min-height: 4.25rem;
+        padding-left: calc(var(--hover-x) + 3.5rem);
+    }
+    table.economy-rows.grid .economy-identity {
+        display: block;
+    }
+    table.economy-rows.grid .economy-identity .subject-art {
+        position: absolute;
+        top: 0.75rem;
+        left: var(--hover-x);
+    }
+    table.economy-rows.grid td[data-label]:not(.name, .r)::before {
+        display: inline;
+        color: var(--bone-3);
+        content: attr(data-label) '\a0';
+        font-weight: 400;
+    }
+    table.economy-rows.grid td:not(:empty) ~ td[data-label]:not(.name, .r)::before {
+        content: '\a0· ' attr(data-label) '\a0';
+    }
+    table.economy-rows--plain.grid td[data-label]:not(.name, .r)::before {
+        content: none;
+    }
+    table.economy-rows--plain.grid td:not(:empty) ~ td[data-label]:not(.name, .r)::before {
+        content: '\a0· ';
+    }
+    .economy-identity .subject-art {
+        width: 2.75rem;
+        height: 2.75rem;
+    }
+    .tool-upgrade {
+        flex-wrap: wrap;
+    }
+    .economy-reference details > summary {
+        font-size: 1.3rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .godsec > summary > .ph {
+        transition: none;
+    }
+}

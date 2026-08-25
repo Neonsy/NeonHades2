@@ -1,0 +1,171 @@
+---
+import ContentLayout from '../../layouts/ContentLayout.astro';
+import { getFieldBySuffix, type PublicationPage, type PublicationRecord } from '../../lib/publication';
+import { collectionMetadataDescription } from '../../lib/seo-copy';
+import { buildCollectionViewModel } from '../../lib/collection-view-model';
+import { collectionPeekBodies } from '../../lib/collection-view-model/peek-bodies';
+import PeekTemplates from './PeekTemplates.astro';
+import BoonEligibility from './BoonEligibility.astro';
+import BoonCollection from './BoonCollection.astro';
+import CollectionGroups from './CollectionGroups.astro';
+import CollectionRuntime from './CollectionRuntime.astro';
+import CollectionToolbar from './CollectionToolbar.astro';
+import ResourceCollection from './ResourceCollection.astro';
+import StoryCollection from './StoryCollection.astro';
+import WeaponCollection from './WeaponCollection.astro';
+
+type Props = { page: PublicationPage; records: PublicationRecord[] };
+const { page, records } = Astro.props;
+const model = buildCollectionViewModel(page, records);
+const { publication, slug, guide, collectionHref } = model;
+const rowGroups = slug === 'boons' ? model.boonGroups : model.groups;
+const allRows = rowGroups.flatMap((group) => group.rows);
+const bodies = collectionPeekBodies(allRows);
+const boonRecords = records.filter((record) => record.recordType === 'mechanics/boon');
+const kindCounts = new Map<string, number>();
+for (const kind of allRows.map((row) => row.kind)) kindCounts.set(kind, (kindCounts.get(kind) || 0) + 1);
+const kinds = [...kindCounts].map(([name, count]) => ({ name, count }));
+const groups = rowGroups.map((group) => ({
+    id: group.id,
+    name: group.name,
+    count: group.rows.length,
+    ...(group.theme ? { accent: group.theme.accent } : {}),
+}));
+if (slug === 'resources') {
+    groups.unshift(
+        { id: 'gathering-tools', name: 'Gathering tools', count: model.toolRows.length },
+        { id: 'cultivation', name: 'Garden', count: model.cultivationRows.length },
+        { id: 'mystery-seeds', name: 'Mystery Seeds', count: model.mysterySeedRows.length },
+        { id: 'fish-values', name: 'Fish', count: model.fishRows.length },
+        {
+            id: 'broker-exchanges',
+            name: 'Broker',
+            count: model.marketSections.reduce((count, market) => count + market.rows.length, 0),
+        },
+        { id: 'run-rewards', name: 'Run rewards', count: model.runRewardRecords.length }
+    );
+    kinds.push(
+        { name: 'Gathering tool', count: model.toolRows.length },
+        { name: 'Cultivation', count: model.cultivationRows.length + model.mysterySeedRows.length },
+        { name: 'Fish', count: model.fishRows.length },
+        {
+            name: 'Broker exchange',
+            count: model.marketSections.reduce((count, market) => count + market.rows.length, 0),
+        },
+        { name: 'Room reward', count: model.runRewardRecords.length }
+    );
+}
+const count = slug === 'resources' ? kinds.reduce((total, kind) => total + kind.count, 0) : allRows.length;
+const elementOrder = ['Air', 'Earth', 'Fire', 'Water', 'Aether'] as const;
+const elements =
+    slug === 'boons'
+        ? elementOrder
+              .map((name) => ({
+                  id: name.toLowerCase(),
+                  name,
+                  count: allRows.filter((row) => {
+                      const field = getFieldBySuffix(row.record, 'elements');
+                      return Array.isArray(field) && field.includes(name);
+                  }).length,
+              }))
+              .filter((element) => element.count > 0)
+        : [];
+---
+
+<ContentLayout
+    title={page.title}
+    description={collectionMetadataDescription(slug)}
+    steamBuildId={publication.source.steamBuildId}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'Knowledge', href: '/knowledge/' },
+        { name: page.title, href: collectionHref },
+    ]}
+    surface={`collection collection-${slug}`}>
+    <header class='pagehead collection-head'>
+        <h1>{page.title}</h1>
+        <p class='lead'>{guide.intro}</p>
+        <div class='meta'>
+            <span class='chip'><b>{records.length}</b> records</span>
+            {
+                slug === 'boons' && (
+                    <>
+                        <>
+                            <span class='chip'>
+                                <b>{model.divineGroups.length}</b> gods
+                            </span>
+                            <span class='chip'>
+                                <b>{boonRecords.length}</b> Boons
+                            </span>
+                        </>
+                    </>
+                )
+            }
+            {
+                kinds.map((kind) => (
+                    <span class='chip'>
+                        <b>{kind.count}</b> {kind.name}
+                    </span>
+                ))
+            }
+        </div>
+    </header>
+    <aside class='callout collection-purpose' aria-label='How to use this collection'>
+        <div>
+            <strong>Use this collection when</strong><p>{guide.useFor}</p><ul class='collection-questions'>
+                {guide.questions.map((question) => <li>{question}</li>)}
+            </ul>
+        </div>
+    </aside>
+    {
+        slug === 'story' && (
+            <StoryCollection storyCodexRecords={model.storyCodexRecords} storyDestinations={model.storyDestinations} />
+        )
+    }
+    {slug === 'weapons' && <WeaponCollection weaponRecords={model.weaponRecords} />}
+    <div class='collection-list-scope'>
+        <CollectionToolbar
+            title={page.title}
+            resource={slug === 'resources'}
+            kinds={kinds}
+            groups={groups}
+            elements={elements}
+            count={count}
+        />
+        <p class='collection-legend small faint'>
+            Open a row for its full record.{
+                slug === 'boons' && ' Value is the general rating for a new player on the main story, S highest.'
+            } Hover or focus a count to see its items.
+        </p>
+        {
+            slug === 'resources' && (
+                <ResourceCollection
+                    runRewardRecords={model.runRewardRecords}
+                    fishRows={model.fishRows}
+                    toolRows={model.toolRows}
+                    cultivationRows={model.cultivationRows}
+                    mysterySeedRows={model.mysterySeedRows}
+                    marketSections={model.marketSections}
+                    resourceName={model.resourceName}
+                    titleCase={model.titleCase}
+                />
+            )
+        }
+        {
+            slug === 'boons' ? (
+                <BoonCollection boonGroups={model.boonGroups} bodies={bodies} />
+            ) : (
+                <CollectionGroups
+                    bodies={bodies}
+                    groups={model.groups}
+                    slug={slug}
+                    title={page.title}
+                    virtualizeIndex={model.virtualizeIndex}
+                />
+            )
+        }
+    </div>
+    {slug === 'boons' && <BoonEligibility legendaryBoons={model.legendaryBoons} duoBoons={model.duoBoons} />}
+    <PeekTemplates bodies={bodies} />
+    <CollectionRuntime />
+</ContentLayout>

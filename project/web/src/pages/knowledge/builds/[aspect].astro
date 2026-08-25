@@ -1,0 +1,965 @@
+---
+import BuildPreparationParts from '../../../components/builds/BuildPreparationParts.astro';
+import BuildUnlockCard from '../../../components/builds/BuildUnlockCard.astro';
+import BuildVariantPanel from '../../../components/builds/BuildVariantPanel.astro';
+import ProgressionTable from '../../../components/ProgressionTable.astro';
+import RatingMark from '../../../components/RatingMark.astro';
+import RecordLink from '../../../components/RecordLink.astro';
+import SubjectArtwork from '../../../components/SubjectArtwork.astro';
+import ContentLayout from '../../../layouts/ContentLayout.astro';
+import {
+    BUILD_GOALS,
+    BUILD_SLOT_LABELS,
+    PREPARATION_PARTS,
+    parseBuildVariants,
+    preparationSharing,
+} from '../../../lib/build-guide';
+import {
+    aspectGuideSlug,
+    getFieldBySuffix,
+    getPublication,
+    getRecord,
+    getRecordName,
+    recordHref,
+    slugify,
+    type JsonValue,
+    type PublicationRecord,
+} from '../../../lib/publication';
+import { isObject, isReference } from '../../../lib/presentation';
+import { progressionTable } from '../../../lib/progression';
+import { getRecordSubjectArt } from '../../../lib/subject-art';
+
+type Props = {
+    guide: PublicationRecord;
+};
+
+export function getStaticPaths() {
+    return getPublication()
+        .records.filter((record) => record.recordType === 'editorial/aspect-guide')
+        .map((guide) => ({ params: { aspect: aspectGuideSlug(guide) }, props: { guide } }));
+}
+
+const { guide } = Astro.props;
+const publication = getPublication();
+const name = getRecordName(guide);
+const aspectReference = { id: guide.id, recordType: 'mechanics/weapon-aspect' };
+const aspectRecord = getRecord(`${aspectReference.recordType}:${aspectReference.id}`);
+if (!aspectRecord) throw new Error(`Aspect guide has no published aspect record: ${guide.id}`);
+const aspectArt = getRecordSubjectArt(aspectRecord);
+const aspectDescription = getFieldBySuffix<string>(aspectRecord, 'description');
+const variants = parseBuildVariants(getFieldBySuffix<JsonValue>(guide, 'build-variants'));
+const preparation = preparationSharing(variants);
+const sharedPreparation = preparation.differing.length === 0;
+const preparationGoals = sharedPreparation ? (['strongest'] as const) : BUILD_GOALS;
+
+const weaponGuide = publication.records.find((record) => {
+    if (record.recordType !== 'editorial/weapon-guide') return false;
+    const subjects = getFieldBySuffix<JsonValue>(record, 'subject-aspects');
+    return (
+        isObject(subjects) &&
+        Array.isArray(subjects.aspects) &&
+        subjects.aspects.some((value) => isReference(value) && value.id === guide.id)
+    );
+});
+const weaponName = weaponGuide ? getRecordName(weaponGuide) : 'weapon';
+
+const aspectIncantation = getRecord('mechanics/incantation:WorldUpgradeWeaponUpgradeSystem');
+if (!aspectIncantation) throw new Error('Aspect pages require the published Aspects of Night and Darkness record.');
+const baseAspectIds = new Set([
+    'BaseStaffAspect',
+    'BaseSuitAspect',
+    'DaggerBackstabAspect',
+    'TorchSpecialDurationAspect',
+    'AxeRecoveryAspect',
+    'LobAmmoBoostAspect',
+]);
+const hiddenAspectSpeakers: Readonly<Record<string, string>> = {
+    StaffRaiseDeadAspect: 'Circe',
+    DaggerTripleAspect: 'Artemis',
+    TorchAutofireAspect: 'Moros',
+    AxeRallyAspect: 'Charon',
+    LobGunAspect: 'Medea',
+    SuitComboAspect: 'Selene',
+};
+const rankCosts = getFieldBySuffix<JsonValue>(aspectRecord, 'rank-costs');
+const rankEffects = getFieldBySuffix<JsonValue>(aspectRecord, 'rank-effects');
+const aspectProgression = rankCosts ? progressionTable('rank-costs', rankCosts, rankEffects) : undefined;
+const rankOne = Array.isArray(rankCosts) ? rankCosts.find((value) => isObject(value) && value.rank === 1) : undefined;
+const rankOneCosts =
+    isObject(rankOne) && Array.isArray(rankOne.costs)
+        ? rankOne.costs.flatMap((value) => {
+              if (!isObject(value) || typeof value.amount !== 'number' || !isReference(value.resource)) return [];
+              return [{ amount: value.amount, resource: value.resource }];
+          })
+        : [];
+
+const shape = getFieldBySuffix<JsonValue>(guide, 'strengths-weaknesses');
+const difficulty = isObject(shape) && typeof shape.beginnerDifficulty === 'number' ? shape.beginnerDifficulty : 0;
+const difficultyLabel =
+    difficulty <= 2 ? 'Easy to learn' : difficulty === 3 ? 'Moderate learning demand' : 'High learning demand';
+const buildDescription = `${name} ${weaponName} build in Hades II. Compare Strongest and Safest plans, with Boons, Arcana, Hammers and Keepsakes.`;
+const modeDescriptions = {
+    setup: 'Prepare the aspect, starting Keepsake, Arcana, Familiar, Hex, and ranks before choosing a run goal.',
+    strongest: 'Highest practical damage while exploiting the aspect mechanic under high-Fear conditions.',
+    safest: 'Highest clear reliability under high Fear without giving up the aspect’s damage mechanic.',
+} as const;
+const openingKeepsakeFor = (goal: (typeof BUILD_GOALS)[number]) =>
+    variants[goal].keepsakeRoute.find((step) => step.stage === 'opening')?.reference;
+const strongestKeepsake = openingKeepsakeFor('strongest');
+const safestKeepsake = openingKeepsakeFor('safest');
+const keepsakeDiffers =
+    Boolean(strongestKeepsake && safestKeepsake) &&
+    (strongestKeepsake?.recordType !== safestKeepsake?.recordType || strongestKeepsake?.id !== safestKeepsake?.id);
+const referenceSignature = (items: Array<{ reference: { recordType: string; id: string } }>): string =>
+    items.map((item) => `${item.reference.recordType}:${item.reference.id}`).join('|');
+const companionsDiffer =
+    referenceSignature(variants.strongest.familiarHex) !== referenceSignature(variants.safest.familiarHex);
+const gradeDiffers = variants.strongest.overallRating !== variants.safest.overallRating;
+const safestLaneBySlot = new Map(variants.safest.boonPriorities.map((lane) => [lane.slot, lane]));
+const boonCompareRows = variants.strongest.boonPriorities.map((strongestLane) => {
+    const safestLane = safestLaneBySlot.get(strongestLane.slot);
+    const strongestRef = strongestLane.preferred[0].reference;
+    const safestRef = safestLane?.preferred[0].reference ?? strongestRef;
+    const differs = strongestRef.recordType !== safestRef.recordType || strongestRef.id !== safestRef.id;
+    return {
+        slotLabel: BUILD_SLOT_LABELS[strongestLane.slot],
+        strongestRef,
+        safestRef,
+        differs,
+    };
+});
+const differingCompareCount =
+    (gradeDiffers ? 1 : 0) +
+    (keepsakeDiffers ? 1 : 0) +
+    (companionsDiffer ? 1 : 0) +
+    boonCompareRows.filter((row) => row.differs).length;
+---
+
+<ContentLayout
+    title={`${name} build for ${weaponName}`}
+    description={buildDescription}
+    steamBuildId={publication.source.steamBuildId}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'Knowledge', href: '/knowledge/' },
+        { name: 'Aspect builds', href: '/knowledge/builds/' },
+        { name: `${name} build`, href: recordHref(guide) },
+    ]}
+    surface='build-detail'
+    wash='var(--brass)'>
+    <script is:inline>
+        /*
+         * Runs while the page parses. It shows the goal named by the address before anything paints and switches goals
+         * in place until the page script attaches, so an early click never waits on a full page load.
+         */
+        (() => {
+            const views = ['setup', 'strongest', 'safest'];
+            const defaultView = 'strongest';
+            const ready = () => document.querySelector('.build-view-tabs[data-build-view-ready]') !== null;
+            const requestedView = () => {
+                let id = location.hash.slice(1);
+                try {
+                    id = decodeURIComponent(id);
+                } catch {
+                    /* Keep the raw fragment. */
+                }
+                const fromQuery = new URLSearchParams(location.search).get('view');
+                return (
+                    views.find((view) => id === `${view}-build` || id.startsWith(`${view}-`)) ??
+                    (fromQuery === 'setup' || fromQuery === 'strongest' || fromQuery === 'safest'
+                        ? fromQuery
+                        : defaultView)
+                );
+            };
+            const show = (view) => {
+                document.querySelectorAll('[data-build-panel]').forEach((panel) => {
+                    panel.hidden = panel.dataset.buildPanel !== view;
+                });
+                document.querySelectorAll('[data-build-contents]').forEach((list) => {
+                    list.hidden = list.dataset.buildContents !== view;
+                });
+                document.querySelectorAll('[data-build-head]').forEach((head) => {
+                    head.hidden = head.dataset.buildHead !== (view === 'setup' ? 'strongest' : view);
+                });
+                const description = document.querySelector('[data-build-view-description]');
+                document.querySelectorAll('[data-build-view-button]').forEach((button) => {
+                    const selected = button.dataset.buildViewButton === view;
+                    button.setAttribute('aria-selected', String(selected));
+                    if (selected && description && description.textContent !== button.dataset.buildDescription) {
+                        description.textContent = button.dataset.buildDescription;
+                    }
+                });
+            };
+            let view = requestedView();
+            /* Animation frame callbacks run before each paint, so every part parsed so far already shows the goal. */
+            const paint = () => {
+                if (ready()) {
+                    return;
+                }
+                show(view);
+                if (document.readyState === 'loading') {
+                    requestAnimationFrame(paint);
+                }
+            };
+            requestAnimationFrame(paint);
+            document.addEventListener('click', (event) => {
+                if (ready() || event.defaultPrevented || event.button !== 0) {
+                    return;
+                }
+                if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                const link =
+                    event.target instanceof Element
+                        ? event.target.closest('a[data-build-view-button], a[data-build-plan-link]')
+                        : null;
+                const next = link?.dataset.buildViewButton ?? link?.dataset.buildPlanLink;
+                if (!link || !views.includes(next)) {
+                    return;
+                }
+                event.preventDefault();
+                const url = new URL(link.href);
+                url.searchParams.delete('view');
+                if (link.dataset.buildViewButton) {
+                    url.hash = next === defaultView ? '' : `#${next}-build`;
+                }
+                history.pushState(null, '', url);
+                view = next;
+                show(view);
+                if (link.dataset.buildPlanLink) {
+                    document.getElementById(`${next}-breakpoints`)?.scrollIntoView();
+                }
+            });
+            window.addEventListener('popstate', () => {
+                if (ready()) {
+                    return;
+                }
+                view = requestedView();
+                show(view);
+            });
+        })();
+    </script>
+    <div class='backdrop backdrop-scene' aria-hidden='true'>
+        <img
+            src='/art/scenes/build-workbench.svg'
+            width='1100'
+            height='860'
+            alt=''
+            loading='eager'
+            decoding='async'
+            data-parallax='14'
+        />
+    </div>
+    <header class='pagehead with-plate build-detail-head'>
+        <div class='plate icon'><SubjectArtwork subject={aspectArt} size='identity' /></div>
+        <p class='eyebrow'>Aspect build · <a href={`/knowledge/builds/#${slugify(weaponName)}`}>{weaponName}</a></p>
+        <h1>
+            {name}{' '}<span class='build-h1-weapon'>({weaponName})</span>
+        </h1>
+        {aspectDescription && <p class='lead'>{aspectDescription}</p>}
+        <p class='build-head-note'>Choose the goal for this run. Every mode is a complete, aspect-specific build.</p>
+        {
+            BUILD_GOALS.map((goal) => (
+                <div class='meta' data-build-head={goal} hidden={goal !== 'strongest'}>
+                    <span class='chip'>
+                        <RatingMark rating={variants[goal].overallRating} size='sm' />
+                        Overall
+                    </span>
+                    {difficulty > 0 && <span class='chip'>{difficultyLabel}</span>}
+                    {variants[goal].contextRatings.map((item) => (
+                        <span class='chip'>
+                            <RatingMark rating={item.rating} size='sm' />
+                            {
+                                {
+                                    consistency: 'Consistency',
+                                    speed: 'Clear speed',
+                                    safety: 'Safety',
+                                    'high-fear': 'High Fear',
+                                }[item.context]
+                            }
+                        </span>
+                    ))}
+                </div>
+            ))
+        }
+    </header>
+    <section class='build-view-control goalbar' aria-labelledby='build-view-title'>
+        <div class='build-view-copy'>
+            <h2 id='build-view-title'>Choose the run goal</h2>
+            <div class='build-view-description'>
+                <p id='build-view-description' data-build-view-description>{modeDescriptions.strongest}</p>
+                {Object.values(modeDescriptions).map((text) => <span aria-hidden='true'>{text}</span>)}
+            </div>
+        </div>
+        <div class='seg build-goal-switch'>
+            <nav class='build-view-tabs' aria-label='Build goal' aria-describedby='build-view-description'>
+                <a
+                    id='strongest-tab'
+                    href='#strongest-breakpoints'
+                    aria-controls='strongest-build'
+                    data-build-description={modeDescriptions.strongest}
+                    data-build-view-button='strongest'>
+                    <i class='ph ph-lightning' aria-hidden='true'></i>
+                    <span><strong>Strongest</strong><small>Practical damage ceiling</small></span>
+                </a>
+                <a
+                    id='safest-tab'
+                    href='#safest-breakpoints'
+                    aria-controls='safest-build'
+                    data-build-description={modeDescriptions.safest}
+                    data-build-view-button='safest'>
+                    <i class='ph ph-shield-check' aria-hidden='true'></i>
+                    <span><strong>Safest</strong><small>Clear reliability</small></span>
+                </a>
+                <a
+                    id='setup-tab'
+                    href='#setup-build'
+                    aria-controls='setup-build'
+                    data-build-description={modeDescriptions.setup}
+                    data-build-view-button='setup'>
+                    <i class='ph ph-sliders-horizontal' aria-hidden='true'></i>
+                    <span><strong>Setup</strong><small>Before the run</small></span>
+                </a>
+            </nav>
+        </div>
+    </section>
+
+    <details class='build-compare-drawer'>
+        <summary>
+            <i class='ph ph-caret-down' aria-hidden='true'></i>
+            <span>Compare Strongest and Safest side by side</span>
+            <small class='build-compare-count'>
+                {
+                    differingCompareCount === 0
+                        ? 'Same key picks'
+                        : `${differingCompareCount} ${differingCompareCount === 1 ? 'difference' : 'differences'}`
+                }
+            </small>
+        </summary>
+        <div class='build-compare-body'>
+            <table class='build-compare-table'>
+                <thead>
+                    <tr>
+                        <th scope='col'>Slot</th>
+                        <th scope='col'>Strongest</th>
+                        <th scope='col'>Safest</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr data-differs={gradeDiffers ? '' : undefined}>
+                        <th scope='row'>Grade</th>
+                        <td data-label='Strongest' data-differs={gradeDiffers ? '' : undefined}>
+                            <RatingMark
+                                rating={variants.strongest.overallRating}
+                                size='sm'
+                                label={`Strongest overall grade ${variants.strongest.overallRating}`}
+                            />
+                        </td>
+                        <td data-label='Safest' data-differs={gradeDiffers ? '' : undefined}>
+                            <RatingMark
+                                rating={variants.safest.overallRating}
+                                size='sm'
+                                label={`Safest overall grade ${variants.safest.overallRating}`}
+                            />
+                        </td>
+                    </tr>
+                    {
+                        strongestKeepsake && safestKeepsake && (
+                            <tr data-differs={keepsakeDiffers ? '' : undefined}>
+                                <th scope='row'>Opening Keepsake</th>
+                                <td data-label='Strongest' data-differs={keepsakeDiffers ? '' : undefined}>
+                                    <RecordLink reference={strongestKeepsake} />
+                                </td>
+                                <td data-label='Safest' data-differs={keepsakeDiffers ? '' : undefined}>
+                                    <RecordLink reference={safestKeepsake} />
+                                </td>
+                            </tr>
+                        )
+                    }
+                    <tr data-differs={companionsDiffer ? '' : undefined}>
+                        <th scope='row'>Familiar and Hex</th>
+                        <td data-label='Strongest' data-differs={companionsDiffer ? '' : undefined}>
+                            <div class='build-compare-links'>
+                                {
+                                    variants.strongest.familiarHex.map((item) => (
+                                        <RecordLink reference={item.reference} />
+                                    ))
+                                }
+                            </div>
+                        </td>
+                        <td data-label='Safest' data-differs={companionsDiffer ? '' : undefined}>
+                            <div class='build-compare-links'>
+                                {variants.safest.familiarHex.map((item) => <RecordLink reference={item.reference} />)}
+                            </div>
+                        </td>
+                    </tr>
+                    {
+                        boonCompareRows.map((row) => (
+                            <tr data-differs={row.differs ? '' : undefined}>
+                                <th scope='row'>{row.slotLabel}</th>
+                                <td data-label='Strongest' data-differs={row.differs ? '' : undefined}>
+                                    <RecordLink reference={row.strongestRef} />
+                                </td>
+                                <td data-label='Safest' data-differs={row.differs ? '' : undefined}>
+                                    <RecordLink reference={row.safestRef} />
+                                </td>
+                            </tr>
+                        ))
+                    }
+                </tbody>
+            </table>
+        </div>
+    </details>
+
+    <div class='layout build-layout'>
+        <div class='build-sheet'>
+            <section
+                id='setup-build'
+                class='build-setup-panel build-goal-content'
+                data-build-panel='setup'
+                aria-labelledby='setup-tab'>
+                <header class='build-setup-intro'>
+                    <div>
+                        <span>Pre-run preparation</span>
+                        <h2>Understand the aspect before funding a plan</h2>
+                    </div>
+                    <p>
+                        Set your ranks and pre-run tools here. Then choose Strongest or Safest for the combat decisions
+                        you make during the run.
+                    </p>
+                </header>
+
+                <section
+                    id='setup-loadouts'
+                    class:list={[
+                        'build-section',
+                        'build-setup-loadouts',
+                        { 'build-setup-loadouts--shared': sharedPreparation },
+                    ]}>
+                    <header>
+                        <div>
+                            <h2>Leave the Crossroads with a complete setup</h2>
+                            <p>
+                                {
+                                    sharedPreparation
+                                        ? 'Both run goals use the same pre-run equipment. Prepare it once, then choose your combat plan.'
+                                        : preparation.shared.length > 0
+                                          ? 'Prepare what both goals share first. Each goal then lists only what changes.'
+                                          : 'Compare the opening Keepsake, Arcana, Familiar, and Hex for each run goal.'
+                                }
+                            </p>
+                        </div>
+                    </header>
+                    {
+                        !sharedPreparation && preparation.shared.length > 0 && (
+                            <section class='prep-shared' aria-labelledby='setup-shared-title'>
+                                <h3 id='setup-shared-title'>Same for both goals</h3>
+                                <BuildPreparationParts variant={variants.strongest} parts={preparation.shared} />
+                            </section>
+                        )
+                    }
+                    <div
+                        class:list={[
+                            'prep-goals',
+                            { 'prep-goals--compact': preparation.differing.join() === 'keepsake' },
+                        ]}>
+                        {
+                            preparationGoals.map((goal) => (
+                                <article aria-labelledby={`setup-${goal}-title`}>
+                                    <header class='prep-head'>
+                                        <h3 id={`setup-${goal}-title`}>
+                                            {sharedPreparation
+                                                ? 'Shared preparation'
+                                                : `${goal === 'strongest' ? 'Strongest' : 'Safest'} preparation`}
+                                        </h3>
+                                        <div class='prep-plans'>
+                                            {(sharedPreparation ? BUILD_GOALS : [goal]).map((plan) => (
+                                                <a
+                                                    class='btn'
+                                                    href={`#${plan}-breakpoints`}
+                                                    data-build-plan-link={plan}>
+                                                    {plan === 'strongest' ? 'Strongest plan' : 'Safest plan'}
+                                                    <i class='ph ph-arrow-right' aria-hidden='true' />
+                                                </a>
+                                            ))}
+                                        </div>
+                                    </header>
+                                    <BuildPreparationParts
+                                        variant={variants[goal]}
+                                        parts={sharedPreparation ? PREPARATION_PARTS : preparation.differing}
+                                    />
+                                </article>
+                            ))
+                        }
+                    </div>
+                </section>
+
+                {
+                    aspectProgression && (
+                        <section id='setup-aspect-ranks' class='build-section build-aspect-progression'>
+                            <header>
+                                <div>
+                                    <>
+                                        <h2>Aspect rank progression</h2>
+                                        <p>Each rank lists its forge cost and the exact value it gives this Aspect.</p>
+                                    </>
+                                </div>
+                            </header>
+                            <ProgressionTable progression={aspectProgression} />
+                        </section>
+                    )
+                }
+            </section>
+
+            {
+                BUILD_GOALS.map((goal) => (
+                    <BuildVariantPanel variant={variants[goal]} guide={guide} progression={aspectProgression} />
+                ))
+            }
+        </div>
+        <aside class='rail build-rail'>
+            <div class='rail-block'>
+                <h2 class='rail-title'>On this sheet</h2>
+                <nav class='rail-toc build-jump' aria-label='Build contents'>
+                    <ul data-build-contents='setup' hidden>
+                        <li><a href='#setup-build'>Understand the aspect before funding a plan</a></li>
+                        <li><a href='#setup-loadouts'>Leave the Crossroads with a complete setup</a></li>
+                        {
+                            aspectProgression && (
+                                <li>
+                                    <a href='#setup-aspect-ranks'>Aspect rank progression</a>
+                                </li>
+                            )
+                        }
+                    </ul>
+                    {
+                        BUILD_GOALS.map((goal) => (
+                            <ul data-build-contents={goal} hidden={goal !== 'strongest'}>
+                                <li>
+                                    <a href={`#${goal}-combat-loop`}>
+                                        {goal === 'strongest' ? 'Strongest' : 'Safest'} run plan
+                                    </a>
+                                </li>
+                                <li>
+                                    <a href={`#${goal}-run-sheet`}>Take these five Boons first</a>
+                                </li>
+                                <li>
+                                    <a href={`#${goal}-breakpoints`}>When this build comes online</a>
+                                </li>
+                                <li>
+                                    <a href={`#${goal}-main-boons`}>Adjust only after the five essentials</a>
+                                </li>
+
+                                {variants[goal].duoLegendaryTargets.length > 0 && (
+                                    <li>
+                                        <a href={`#${goal}-rare-targets`}>Duo and Legendary targets</a>
+                                    </li>
+                                )}
+                                <li>
+                                    <a href={`#${goal}-useful-boons`}>Additional useful Boons</a>
+                                </li>
+                                <li>
+                                    <a href={`#${goal}-hammers`}>Daedalus Hammers next</a>
+                                </li>
+                                <li>
+                                    <a href={`#${goal}-reward-order`}>Reward order</a>
+                                </li>
+
+                                {variants[goal].buildInteractions.some((item) => item.kind !== 'conflict') && (
+                                    <li>
+                                        <a href={`#${goal}-interactions`}>Useful interactions</a>
+                                    </li>
+                                )}
+                                {variants[goal].keepsakeRoute.some((step) => step.stage !== 'opening') && (
+                                    <li>
+                                        <a href={`#${goal}-keepsakes`}>Switch Keepsakes when their job is done</a>
+                                    </li>
+                                )}
+                                <li>
+                                    <a href={`#${goal}-route`}>Boss and route decisions</a>
+                                </li>
+                                {aspectProgression && (
+                                    <li>
+                                        <a href={`#${goal}-aspect-ranks`}>Aspect rank progression</a>
+                                    </li>
+                                )}
+                            </ul>
+                        ))
+                    }
+                </nav>
+            </div>
+            <BuildUnlockCard
+                hiddenAspectSpeaker={hiddenAspectSpeakers[guide.id]}
+                isBaseAspect={baseAspectIds.has(guide.id)}
+                rankOneCosts={rankOneCosts}
+                aspectIncantation={aspectIncantation}
+            />
+        </aside>
+    </div>
+
+    <script>
+        import {
+            cancelFragmentScroll,
+            captureInitialFragment,
+            fragmentTarget,
+            queueFragmentScroll,
+            restoreInitialFragment,
+        } from '../../../scripts/view-fragment-navigation';
+
+        type BuildView = 'setup' | 'strongest' | 'safest';
+        const defaultView: BuildView = 'strongest';
+        const initialFragment = captureInitialFragment();
+        const buildViews: BuildView[] = ['setup', 'strongest', 'safest'];
+        const tablist = document.querySelector<HTMLElement>('.build-view-tabs');
+        const buttons = [...document.querySelectorAll<HTMLAnchorElement>('[data-build-view-button]')];
+        const planLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-build-plan-link]')];
+        const panels = [...document.querySelectorAll<HTMLElement>('[data-build-panel]')];
+        const description = document.querySelector<HTMLElement>('[data-build-view-description]');
+        const requirementCards = [...document.querySelectorAll<HTMLElement>('.rare-target-popover[popover]')];
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let shownView: BuildView | undefined;
+
+        tablist?.setAttribute('role', 'tablist');
+        buttons.forEach((button) => button.setAttribute('role', 'tab'));
+        panels.forEach((panel) => panel.setAttribute('role', 'tabpanel'));
+
+        const closeRequirementCards = (): void => {
+            requirementCards.forEach((card) => {
+                if (card.matches(':popover-open')) {
+                    card.hidePopover();
+                }
+            });
+        };
+
+        const isPanelRootHash = (id: string): boolean => buildViews.some((view) => id === `${view}-build`);
+
+        const viewFromHash = (hash = window.location.hash): BuildView | null => {
+            const id = fragmentTarget(hash)?.id ?? '';
+            return buildViews.find((view) => id === `${view}-build` || id.startsWith(`${view}-`)) ?? null;
+        };
+
+        const correspondingHash = (view: BuildView): string => {
+            const current = fragmentTarget(window.location.hash)?.id ?? '';
+            if (!current || isPanelRootHash(current)) {
+                return '';
+            }
+            const sourceView = buildViews.find((candidate) => current.startsWith(`${candidate}-`));
+            if (!sourceView || sourceView === 'setup' || view === 'setup') {
+                return '';
+            }
+            const candidate = `${view}-${current.slice(sourceView.length + 1)}`;
+            return document.getElementById(candidate) ? `#${candidate}` : '';
+        };
+
+        const settlePanel = (panel: HTMLElement): void => {
+            panel.classList.remove('is-leaving');
+            panel.style.top = '';
+            panel.inert = false;
+            panel.removeAttribute('aria-hidden');
+            panel.hidden = panel.dataset.buildPanel !== shownView;
+        };
+
+        /*
+         * The sheet crossfades in place. The outgoing sheet stays over the incoming one as an inert overlay while both
+         * fade, so nothing moves and every control stays live. Reduced motion swaps at once.
+         */
+        const crossfade = (from: HTMLElement | undefined, top: number): void => {
+            panels.forEach((panel) => {
+                panel.getAnimations().forEach((animation) => animation.cancel());
+                if (panel.classList.contains('is-leaving')) {
+                    settlePanel(panel);
+                }
+            });
+            const to = panels.find((panel) => panel.dataset.buildPanel === shownView);
+            if (!from || !to || reducedMotion.matches) {
+                return;
+            }
+            from.hidden = false;
+            from.inert = true;
+            from.setAttribute('aria-hidden', 'true');
+            from.style.top = `${top}px`;
+            from.classList.add('is-leaving');
+            to.animate({ opacity: [0, 1] }, { duration: 220, easing: 'ease-out' });
+            from.animate({ opacity: [1, 0] }, { duration: 220, easing: 'ease-in' }).finished.then(
+                () => settlePanel(from),
+                () => undefined
+            );
+        };
+
+        const setBuildView = (
+            view: BuildView,
+            options: { updateUrl?: boolean; replace?: boolean; focus?: boolean; sectionHash?: string } = {}
+        ): boolean => {
+            closeRequirementCards();
+            const switched = shownView !== undefined && shownView !== view;
+            const leaving = switched ? panels.find((panel) => panel.dataset.buildPanel === shownView) : undefined;
+            const leavingTop = leaving?.offsetTop ?? 0;
+            shownView = view;
+            buttons.forEach((button) => {
+                const selected = button.dataset.buildViewButton === view;
+                button.setAttribute('aria-selected', String(selected));
+                button.tabIndex = selected ? 0 : -1;
+                if (selected && options.focus) {
+                    button.focus();
+                }
+            });
+            panels.forEach((panel) => {
+                const shown = panel.dataset.buildPanel === view;
+                /* A sheet shown by a switch arrives settled, so none of its sections fade in a second time. */
+                if (shown && switched) {
+                    panel.querySelectorAll('.reveal, [data-reveal]').forEach((section) => section.classList.add('in'));
+                }
+                /* A sheet still fading out keeps fading unless a new switch takes over. */
+                if (shown || !panel.classList.contains('is-leaving')) {
+                    panel.hidden = !shown;
+                }
+            });
+            if (switched) {
+                crossfade(leaving, leavingTop);
+            }
+            document.querySelectorAll<HTMLElement>('[data-build-contents]').forEach((list) => {
+                list.hidden = list.dataset.buildContents !== view;
+            });
+            document.querySelectorAll<HTMLElement>('[data-build-head]').forEach((head) => {
+                head.hidden = head.dataset.buildHead !== (view === 'setup' ? 'strongest' : view);
+            });
+            if (description) {
+                description.textContent =
+                    buttons.find((button) => button.dataset.buildViewButton === view)?.dataset.buildDescription ?? '';
+            }
+            document.dispatchEvent(new Event('balanced-grid:change'));
+            document.dispatchEvent(new Event('shell:refresh'));
+            if (options.updateUrl) {
+                const url = new URL(window.location.href);
+                url.searchParams.delete('view');
+                const nextHash = options.sectionHash ?? correspondingHash(view);
+                url.hash = nextHash || (view === defaultView ? '' : `#${view}-build`);
+                history[options.replace ? 'replaceState' : 'pushState'](null, '', url);
+            }
+            return switched;
+        };
+
+        /* A section the reader lands on arrives revealed, so its entrance slide never moves it after the landing. */
+        const revealTarget = (hash: string): void => {
+            const section = fragmentTarget(hash)?.closest<HTMLElement>('.reveal, [data-reveal]');
+            if (!section || section.classList.contains('in')) {
+                return;
+            }
+            section.style.transition = 'none';
+            section.classList.add('in');
+            void section.offsetWidth;
+            section.style.transition = '';
+        };
+
+        const goalBarOnScreen = (): boolean => {
+            const bar = tablist?.getBoundingClientRect();
+            const headerHeight = document.querySelector<HTMLElement>('.world-header')?.offsetHeight ?? 0;
+            return bar !== undefined && bar.bottom > headerHeight && bar.top < window.innerHeight;
+        };
+
+        /*
+         * A goal change keeps the reader's place. An address that names a section lands on that section of the new
+         * goal. Otherwise the page stays put while the goal bar is on screen and glides to the top of the sheet when not.
+         */
+        const keepPlace = (view: BuildView, hash: string, switched: boolean): void => {
+            if (fragmentTarget(hash)) {
+                revealTarget(hash);
+                queueFragmentScroll(hash);
+            } else if (switched && !goalBarOnScreen()) {
+                queueFragmentScroll(`#${view}-build`);
+            } else {
+                cancelFragmentScroll();
+            }
+        };
+
+        buttons.forEach((button, index) => {
+            button.addEventListener('click', (event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                event.preventDefault();
+                const view = button.dataset.buildViewButton;
+                if (view === 'setup' || view === 'strongest' || view === 'safest') {
+                    const sectionHash = correspondingHash(view);
+                    const switched = setBuildView(view, { updateUrl: true, sectionHash });
+                    keepPlace(view, sectionHash, switched);
+                }
+            });
+            button.addEventListener('keydown', (event) => {
+                let target: number;
+                if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+                    target = (index + 1) % buttons.length;
+                } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+                    target = (index - 1 + buttons.length) % buttons.length;
+                } else if (event.key === 'Home') {
+                    target = 0;
+                } else if (event.key === 'End') {
+                    target = buttons.length - 1;
+                } else {
+                    return;
+                }
+                event.preventDefault();
+                const view = buttons[target]?.dataset.buildViewButton;
+                if (view === 'setup' || view === 'strongest' || view === 'safest') {
+                    const sectionHash = correspondingHash(view);
+                    const switched = setBuildView(view, { updateUrl: true, replace: true, focus: true, sectionHash });
+                    keepPlace(view, sectionHash, switched);
+                }
+            });
+        });
+
+        planLinks.forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                const view = link.dataset.buildPlanLink;
+                if (view !== 'strongest' && view !== 'safest') {
+                    return;
+                }
+                event.preventDefault();
+                const url = new URL(link.href);
+                url.searchParams.delete('view');
+                url.hash = `#${view}-breakpoints`;
+                history.pushState(null, '', url);
+                setBuildView(view);
+                queueFragmentScroll(`#${view}-breakpoints`);
+            });
+        });
+
+        const restoreFromUrl = (hash = window.location.hash, scroll = true): void => {
+            const requested = new URL(window.location.href).searchParams.get('view');
+            const view =
+                viewFromHash(hash) ??
+                (requested === 'setup' || requested === 'safest' || requested === 'strongest'
+                    ? requested
+                    : defaultView);
+            const switched = setBuildView(view);
+            if (scroll) {
+                const targetId = fragmentTarget(hash)?.id ?? '';
+                keepPlace(view, isPanelRootHash(targetId) ? '' : hash, switched);
+            }
+        };
+
+        document.querySelectorAll<HTMLAnchorElement>('.build-jump a').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                event.preventDefault();
+                if (link.hash !== window.location.hash) {
+                    const url = new URL(link.href);
+                    url.searchParams.delete('view');
+                    history.pushState(null, '', url);
+                }
+                restoreFromUrl(link.hash);
+            });
+        });
+
+        /* Mid-run five-slot Boon progress tracker persisted in sessionStorage per aspect and goal. */
+        const readTrackedSlots = (storageKey: string): string[] => {
+            try {
+                const raw = window.sessionStorage.getItem(storageKey);
+                if (!raw) {
+                    return [];
+                }
+                const parsed: unknown = JSON.parse(raw);
+                return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === 'string') : [];
+            } catch {
+                return [];
+            }
+        };
+
+        const writeTrackedSlots = (storageKey: string, slots: Set<string>): void => {
+            try {
+                if (slots.size === 0) {
+                    window.sessionStorage.removeItem(storageKey);
+                } else {
+                    window.sessionStorage.setItem(storageKey, JSON.stringify([...slots]));
+                }
+            } catch {
+                /* Ignore unavailable sessionStorage in restricted contexts. */
+            }
+        };
+
+        document.querySelectorAll<HTMLElement>('[data-run-tracker]').forEach((tracker) => {
+            const trackerId = tracker.dataset.runTracker;
+            if (!trackerId) {
+                return;
+            }
+            const storageKey = `nh2-run-tracker:${trackerId}`;
+            const runSheet = tracker.closest<HTMLElement>('.build-run-sheet');
+            const slotButtons = [...tracker.querySelectorAll<HTMLButtonElement>('[data-run-tracker-slot]')];
+            const statusNode = tracker.querySelector<HTMLElement>('[data-run-tracker-status]');
+            const resetButton = tracker.querySelector<HTMLButtonElement>('[data-run-tracker-reset]');
+            const validSlots = new Set(
+                slotButtons.map((button) => button.dataset.runTrackerSlot ?? '').filter(Boolean)
+            );
+            const secured = new Set(readTrackedSlots(storageKey).filter((slot) => validSlots.has(slot)));
+
+            const syncTracker = (): void => {
+                slotButtons.forEach((button) => {
+                    const slot = button.dataset.runTrackerSlot ?? '';
+                    const isSecured = secured.has(slot);
+                    button.setAttribute('aria-pressed', String(isSecured));
+                    const overviewItem = runSheet?.querySelector<HTMLElement>(
+                        `.boon-priority-overview li[data-run-slot="${slot}"]`
+                    );
+                    if (overviewItem) {
+                        if (isSecured) {
+                            overviewItem.setAttribute('data-slot-secured', 'true');
+                        } else {
+                            overviewItem.removeAttribute('data-slot-secured');
+                        }
+                    }
+                });
+                if (statusNode) {
+                    statusNode.textContent = `${secured.size} of ${slotButtons.length} secured`;
+                }
+                if (resetButton) {
+                    resetButton.disabled = secured.size === 0;
+                }
+                if (secured.size === slotButtons.length && slotButtons.length > 0) {
+                    tracker.setAttribute('data-tracker-complete', 'true');
+                } else {
+                    tracker.removeAttribute('data-tracker-complete');
+                }
+            };
+
+            slotButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const slot = button.dataset.runTrackerSlot;
+                    if (!slot) {
+                        return;
+                    }
+                    if (secured.has(slot)) {
+                        secured.delete(slot);
+                    } else {
+                        secured.add(slot);
+                    }
+                    writeTrackedSlots(storageKey, secured);
+                    syncTracker();
+                });
+            });
+
+            resetButton?.addEventListener('click', () => {
+                if (secured.size === 0) {
+                    return;
+                }
+                secured.clear();
+                writeTrackedSlots(storageKey, secured);
+                syncTracker();
+            });
+
+            syncTracker();
+        });
+
+        restoreFromUrl(initialFragment, false);
+        revealTarget(initialFragment);
+        restoreInitialFragment(initialFragment);
+        window.addEventListener('popstate', () => restoreFromUrl());
+        window.addEventListener('hashchange', () => restoreFromUrl());
+        /* The inline goal script stands down once these handlers own the switch. */
+        tablist?.setAttribute('data-build-view-ready', '');
+    </script>
+</ContentLayout>

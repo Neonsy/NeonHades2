@@ -1,0 +1,28 @@
+---
+import { requireSubjectArt } from '../lib/subject-art';
+import SubjectArtwork from './SubjectArtwork.astro';
+
+type Props = {
+    amount?: number | string;
+    href?: string;
+    name: string;
+};
+
+const { amount, href, name } = Astro.props;
+const subject = requireSubjectArt(name);
+---
+
+<span class='resource-token'>
+    <SubjectArtwork subject={subject} size='inline' />
+    {
+        href ? (
+            <a href={href}>
+                {amount !== undefined && <b>{amount}</b>} {name}
+            </a>
+        ) : (
+            <span>
+                {amount !== undefined && <b>{amount}</b>} {name}
+            </span>
+        )
+    }
+</span>

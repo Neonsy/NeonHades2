@@ -1,0 +1,51 @@
+---
+import type { GuideChapter } from '../../content/guide';
+type Props = { previous?: GuideChapter; next?: GuideChapter };
+const { previous, next } = Astro.props;
+---
+
+<nav class='chapter-journey-nav' aria-label='Adjacent walkthrough chapters'>
+    {
+        next ? (
+            <a class='nextrow' rel='next' href={`/guide/${next.id}/`}>
+                <>
+                    <span>
+                        <>
+                            <span class='eyebrow'>Next chapter</span>
+                            <b>{next.title}</b>
+                            <p>{next.objective}</p>
+                        </>
+                    </span>
+                    <i class='ph ph-arrow-right go' aria-hidden='true' />
+                </>
+            </a>
+        ) : (
+            <a class='nextrow' href='/guide/'>
+                <>
+                    <span>
+                        <>
+                            <span class='eyebrow'>Walkthrough</span>
+                            <b>Return to all chapters</b>
+                        </>
+                    </span>
+                    <i class='ph ph-map-trifold go' aria-hidden='true' />
+                </>
+            </a>
+        )
+    }
+    {
+        previous && (
+            <a class='chapter-previous' rel='prev' href={`/guide/${previous.id}/`}>
+                <>
+                    <i class='ph ph-arrow-left' aria-hidden='true' />
+                    <span>
+                        <>
+                            <small>Previous chapter</small>
+                            <strong>{previous.title}</strong>
+                        </>
+                    </span>
+                </>
+            </a>
+        )
+    }
+</nav>

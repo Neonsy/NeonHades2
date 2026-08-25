@@ -1,0 +1,93 @@
+---
+import { getSpineGroups } from '../lib/site-navigation';
+import { getSteamPatch } from '../lib/steam-patches';
+import RatingMark from './RatingMark.astro';
+
+type Props = {
+    steamBuildId?: string;
+};
+
+const { steamBuildId } = Astro.props;
+const groups = getSpineGroups(Astro.url.pathname);
+const steamPatch = steamBuildId ? getSteamPatch(steamBuildId) : undefined;
+---
+
+<div class='spine' data-spine>
+    <div class='reading-progress' aria-hidden='true'></div>
+    <a class='brand' href='/' aria-label='NeonHades2, Hades II guide, home'>
+        <img src='/neonhades2-mark.svg' width='44' height='44' alt='' loading='eager' decoding='async' />
+        <span class='brand-name'><strong>NeonHades2</strong><span>Hades II guide</span></span>
+    </a>
+    <a class='spine-search' href='/knowledge/#search' data-open-search aria-keyshortcuts='Control+K'>
+        <i class='ph ph-magnifying-glass' aria-hidden='true'></i>
+        <span>Search the guide</span>
+        <kbd aria-hidden='true'>Ctrl K</kbd>
+    </a>
+    <nav id='world-primary-navigation' class='spine-nav world-primary-nav' aria-label='Site navigation'>
+        {
+            groups.map((group) => (
+                <div class:list={['spine-sec', group.current && 'is-current']} data-spine-group={group.key}>
+                    <div class='spine-sec-head'>
+                        <a class='sec-h' href={group.href} aria-current={group.hubCurrent ? 'page' : undefined}>
+                            <span>{group.label}</span>
+                            <span class='count'>{group.count}</span>
+                        </a>
+                        <button
+                            type='button'
+                            class='sec-toggle'
+                            aria-expanded={group.current ? 'true' : 'false'}
+                            aria-controls={`spine-${group.key}`}
+                            aria-label={`${group.label} list`}>
+                            <svg viewBox='0 0 16 16' aria-hidden='true' focusable='false'>
+                                <path d='m3.5 6 4.5 4.5L12.5 6' />
+                            </svg>
+                        </button>
+                    </div>
+                    <ul id={`spine-${group.key}`} hidden={!group.current}>
+                        {group.items.map((item) => (
+                            <li class:list={[item.sub && 'sub']}>
+                                <a href={item.href} aria-current={item.current}>
+                                    <span>{item.label}</span>
+                                    {item.rating ? (
+                                        <RatingMark rating={item.rating} size='sm' />
+                                    ) : (
+                                        item.meta && <span class='count'>{item.meta}</span>
+                                    )}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            ))
+        }
+        <div class='spine-foot'>
+            {
+                steamPatch && steamBuildId && (
+                    <>
+                        <span class='verified'>Verified against</span>
+                        <a
+                            class='spine-patch'
+                            href={steamPatch.url}
+                            target='_blank'
+                            rel='noopener noreferrer'
+                            aria-label={`${steamPatch.name} (${steamPatch.releasedOn}), Steam build ${steamBuildId} (opens in a new tab)`}>
+                            <b>{steamPatch.name}</b>
+                            <span>
+                                {steamPatch.releasedOn} · Steam build {steamBuildId}
+                            </span>
+                        </a>
+                    </>
+                )
+            }
+            <a
+                class='spine-repository'
+                href='https://github.com/Neonsy/NeonHades2'
+                target='_blank'
+                rel='noopener noreferrer'
+                aria-label='Source and methodology on GitHub (opens in a new tab)'>
+                <i class='ph ph-github-logo' aria-hidden='true'></i>
+                <span>Source and methodology on GitHub</span>
+            </a>
+        </div>
+    </nav>
+</div>

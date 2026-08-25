@@ -1,0 +1,33 @@
+/* A steady witchfire ring identifies keyboard focus without moving the target. */
+:where(a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 0.18rem;
+    scroll-margin-block: calc(var(--below-toolbar) + 1.5rem) 2rem;
+}
+
+/* Controls answer a press without moving. Press painting lives in 06-action-feedback.css. */
+:is(a[href], button, input, select, textarea, summary, [role='button']):active {
+    translate: none;
+}
+
+.world-header :is(.world-wordmark, .world-primary-nav a, .world-search, .world-menu-toggle):focus-visible {
+    color: var(--bone);
+    outline-color: var(--witch);
+}
+
+.world-primary-nav a:focus-visible,
+.spine-search:focus-visible {
+    color: var(--bone);
+    outline-offset: -2px;
+}
+
+.checklist input:focus-visible + .box {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+    :focus-visible {
+        outline-color: Highlight;
+    }
+}

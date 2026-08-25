@@ -1,0 +1,101 @@
+---
+import BuildPick from './BuildPick.astro';
+import RatingMark from '../RatingMark.astro';
+import type { BuildVariant, PreparationPart } from '../../lib/build-guide';
+import { getFieldBySuffix, getRecord } from '../../lib/publication';
+
+type Props = { variant: BuildVariant; parts: readonly PreparationPart[] };
+
+const { variant, parts } = Astro.props;
+const openingKeepsake = variant.keepsakeRoute.find((step) => step.stage === 'opening');
+const arcanaGrasp = (reference: { id: string; recordType: string }) => {
+    const record = getRecord(`${reference.recordType}:${reference.id}`);
+    return record ? getFieldBySuffix<number>(record, 'grasp-cost') : undefined;
+};
+---
+
+{
+    parts.includes('keepsake') && openingKeepsake && (
+        <section class='keepsake-plan'>
+            <h4>Start with</h4>
+            <ol style='--keepsake-stages: 1'>
+                <li>
+                    <span class='route-step'>1</span>
+                    <strong>Opening Keepsake</strong>
+                    <BuildPick
+                        reference={openingKeepsake.reference}
+                        detail={openingKeepsake.lifecycle.replaceAll('-', ' ')}
+                    />
+                    <p>{openingKeepsake.reason}</p>
+                    <small>{openingKeepsake.switchCondition}</small>
+                </li>
+            </ol>
+        </section>
+    )
+}
+{
+    parts.includes('arcana') && (
+        <section class='arcana-plan'>
+            <h4>{variant.arcanaLoadout.graspCost} Grasp Arcana</h4>
+            <ul class='arcana-loadout'>
+                {variant.arcanaLoadout.cards.map((item) => (
+                    <li data-arcana-role={item.role}>
+                        <BuildPick
+                            reference={item.reference}
+                            rating={item.rating}
+                            reason={item.reason}
+                            detail={[
+                                item.role === 'core' ? 'Core' : item.role === 'support' ? 'Support' : item.role,
+                                arcanaGrasp(item.reference) === undefined
+                                    ? undefined
+                                    : `${arcanaGrasp(item.reference)} Grasp`,
+                            ]
+                                .filter(Boolean)
+                                .join(' · ')}
+                        />
+                    </li>
+                ))}
+            </ul>
+            <p>{variant.arcanaLoadout.constraint}</p>
+        </section>
+    )
+}
+{
+    parts.includes('companions') && (
+        <section class='companion-plan'>
+            <h4>Familiar and Hex</h4>
+            <table class='grid'>
+                <thead>
+                    <tr>
+                        <th scope='col'>Pick</th>
+                        <th scope='col'>Why</th>
+                        <th scope='col'>Limit</th>
+                        <th scope='col' class='r'>
+                            Fit
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {variant.familiarHex.map((item) => (
+                        <tr>
+                            <td class='name' data-label='Pick'>
+                                <BuildPick
+                                    reference={item.reference}
+                                    class='row-link'
+                                    detail={item.reference.recordType === 'mechanics/familiar' ? 'Familiar' : 'Hex'}
+                                />
+                            </td>
+                            <td data-label='Why'>{item.reason}</td>
+                            <td data-label='Limit' class='muted'>
+                                {item.limitation}
+                            </td>
+                            <td class='r' data-label='Fit'>
+                                <RatingMark rating={item.rating} size='sm' />
+                            </td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </section>
+    )
+}

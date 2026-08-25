@@ -1,0 +1,143 @@
+---
+import { primaryDestinations } from '../lib/site-navigation';
+
+type Props = {
+    variant?: 'spine' | 'topbar';
+};
+
+const { variant = 'spine' } = Astro.props;
+const path = Astro.url.pathname;
+
+const isCurrent = (href: string): boolean => {
+    if (href === '/knowledge/') {
+        return (
+            path.startsWith('/knowledge/') &&
+            !path.startsWith('/knowledge/builds/') &&
+            !path.startsWith('/knowledge/tier-lists/')
+        );
+    }
+    return path === href || path.startsWith(href);
+};
+---
+
+<header class:list={['world-header', 'topbar', variant === 'topbar' && 'topbar--home']}>
+    <div class='topbar-inner'>
+        <a class='world-wordmark brand' href='/' aria-label='NeonHades2, Hades II guide, home'>
+            <img src='/neonhades2-mark.svg' width='44' height='44' alt='' loading='eager' decoding='async' />
+            <span class='brand-name'><strong>NeonHades2</strong><span>Hades II guide</span></span>
+        </a>
+
+        {
+            variant === 'topbar' && (
+                <nav class='topnav' aria-label='Primary navigation'>
+                    {primaryDestinations.map((destination) => (
+                        <a href={destination.href} aria-current={isCurrent(destination.href) ? 'page' : undefined}>
+                            {destination.label}
+                        </a>
+                    ))}
+                </nav>
+            )
+        }
+
+        <a class='world-search' href='/knowledge/#search' data-open-search aria-keyshortcuts='Control+K'>
+            <i class='ph ph-magnifying-glass world-search-icon' aria-hidden='true'></i>
+            <span class='world-search-label'>Search the guide</span>
+            <kbd aria-hidden='true'>Ctrl K</kbd>
+        </a>
+
+        <button
+            class='world-menu-toggle'
+            type='button'
+            aria-expanded='false'
+            aria-controls='world-primary-navigation'
+            aria-label='Open navigation'>
+            <span class='world-menu-icon' aria-hidden='true'>
+                <span></span>
+                <span></span>
+                <span></span>
+            </span>
+        </button>
+    </div>
+</header>
+
+<script>
+    /* The spine doubles as the compact drawer. Below 1101px it is inert until the menu opens it. */
+    const worldHeader = document.querySelector<HTMLElement>('.world-header');
+    const primaryNavigation = document.querySelector<HTMLElement>('#world-primary-navigation');
+    const menuToggle = worldHeader?.querySelector<HTMLButtonElement>('.world-menu-toggle');
+    const compactHeader = window.matchMedia('(max-width: 1100px)');
+
+    if (worldHeader && primaryNavigation && menuToggle) {
+        let compactNavigationOpen = false;
+
+        const revealCurrentLink = () => {
+            const current = primaryNavigation.querySelector<HTMLElement>('ul:not([hidden]) a[aria-current]');
+            if (!current) return;
+            const offset = current.getBoundingClientRect().top - primaryNavigation.getBoundingClientRect().top;
+            primaryNavigation.scrollTop += offset - primaryNavigation.clientHeight / 3;
+        };
+
+        const setCompactNavigation = (open: boolean, restoreToggleFocus = false) => {
+            const nextOpen = compactHeader.matches && open;
+            compactNavigationOpen = nextOpen;
+            worldHeader.classList.toggle('is-navigation-open', nextOpen);
+            menuToggle.setAttribute('aria-expanded', String(nextOpen));
+            menuToggle.setAttribute('aria-label', nextOpen ? 'Close navigation' : 'Open navigation');
+            document.documentElement.classList.toggle('has-navigation-open', nextOpen);
+
+            if (compactHeader.matches) {
+                primaryNavigation.inert = !nextOpen;
+                primaryNavigation.setAttribute('aria-hidden', String(!nextOpen));
+            } else {
+                primaryNavigation.inert = false;
+                primaryNavigation.removeAttribute('aria-hidden');
+            }
+
+            if (nextOpen) {
+                revealCurrentLink();
+                primaryNavigation.querySelector<HTMLAnchorElement>('a')?.focus({ preventScroll: true });
+            } else if (restoreToggleFocus) {
+                menuToggle.focus({ preventScroll: true });
+            }
+        };
+
+        menuToggle.addEventListener('click', () => setCompactNavigation(!compactNavigationOpen));
+
+        primaryNavigation.addEventListener('click', (event) => {
+            if (event.target instanceof Element && event.target.closest('a')) setCompactNavigation(false);
+        });
+
+        primaryNavigation.addEventListener('focusout', () => {
+            window.requestAnimationFrame(() => {
+                const active = document.activeElement;
+                /* Safari leaves focus on the body after a button press inside the drawer. That is not leaving it. */
+                if (
+                    compactNavigationOpen &&
+                    active &&
+                    active !== document.body &&
+                    !primaryNavigation.contains(active)
+                ) {
+                    setCompactNavigation(false);
+                }
+            });
+        });
+
+        document.addEventListener('pointerdown', (event) => {
+            if (!compactNavigationOpen || !(event.target instanceof Node)) return;
+            if (!primaryNavigation.contains(event.target) && !menuToggle.contains(event.target)) {
+                setCompactNavigation(false);
+            }
+        });
+
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && compactNavigationOpen) {
+                event.preventDefault();
+                setCompactNavigation(false, true);
+            }
+        });
+
+        document.addEventListener('shell:close-navigation', () => setCompactNavigation(false));
+        compactHeader.addEventListener('change', () => setCompactNavigation(false));
+        setCompactNavigation(false);
+    }
+</script>

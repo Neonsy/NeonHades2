@@ -1,0 +1,358 @@
+/* Knowledge hub only. Shared guide and tier routes also import this sheet. */
+.knowledge-head {
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+    gap: 1.5rem 2rem;
+    align-items: center;
+    max-width: none;
+    margin-bottom: 3rem;
+}
+.knowledge-head h1 {
+    margin-bottom: 1rem;
+}
+.knowledge-head .meta {
+    margin-top: 1.25rem;
+}
+.knowledge-field-case {
+    position: relative;
+    isolation: isolate;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: stretch;
+    display: grid;
+    align-items: center;
+    margin: -2rem -1rem -1rem 0;
+}
+.knowledge-field-case::before {
+    position: absolute;
+    z-index: -1;
+    inset: 8% 6%;
+    border-radius: 50%;
+    background:
+        radial-gradient(60% 58% at 52% 48%, rgb(212 215 238 / 0.2), rgb(155 216 175 / 0.11) 46%, transparent 74%),
+        radial-gradient(48% 48% at 44% 58%, rgb(146 131 185 / 0.16), transparent 72%);
+    filter: blur(1.5rem);
+    content: '';
+    pointer-events: none;
+}
+.knowledge-field-case img {
+    width: 100%;
+    height: auto;
+    opacity: 0.76;
+    -webkit-mask-image: radial-gradient(ellipse at center, #000 30%, transparent 74%);
+    mask-image: radial-gradient(ellipse at center, #000 30%, transparent 74%);
+}
+.knowledge-search {
+    grid-column: 1;
+    min-width: 0;
+    scroll-margin-top: calc(var(--sticky-top) + 1.5rem);
+}
+.knowledge-search label {
+    display: block;
+    margin-bottom: 0.65rem;
+    color: var(--bone-2);
+}
+.knowledge-search .search-line {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--line-3);
+    border-radius: var(--radius);
+    background: var(--surface-plaque-elevated);
+    box-shadow: var(--bevel-card);
+}
+.knowledge-search .search-line::before {
+    position: absolute;
+    inset: -1px var(--radius) auto;
+    height: 1px;
+    background: var(--rule-gilded);
+    content: '';
+    pointer-events: none;
+}
+.knowledge-search .search-line:focus-within {
+    border-color: var(--brass);
+    outline: 2px solid var(--witch);
+    outline-offset: 2px;
+}
+.knowledge-search .search-line > .ph {
+    color: var(--brass);
+    font-size: 1.25rem;
+}
+.knowledge-search .search-line input {
+    width: 100%;
+    min-width: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--bone);
+    font-size: 1.125rem;
+}
+.knowledge-search .search-line input:focus-visible {
+    outline: none;
+    box-shadow: none;
+}
+.knowledge-search kbd {
+    flex: none;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+.knowledge-quick-picks {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.45rem;
+    margin-top: 0.65rem;
+}
+.knowledge-quick-picks .toggle {
+    min-height: 1.9rem;
+    padding: 0.2rem 0.75rem;
+    border-color: var(--line-2);
+    background: linear-gradient(180deg, rgb(14 25 25 / 0.8), rgb(8 15 16 / 0.9));
+    box-shadow: var(--bevel-top);
+}
+.knowledge-quick-picks .toggle:hover {
+    border-color: var(--brass);
+    background: linear-gradient(180deg, rgb(24 39 37 / 0.92), rgb(13 24 24 / 0.96));
+    color: var(--bone);
+}
+.knowledge-quick-picks .toggle:is(:active, [data-action-pressed]) {
+    box-shadow:
+        inset 0 0 0 100rem var(--press-tint, rgb(155 216 175 / 0.12)),
+        var(--bevel-top);
+}
+.knowledge-search .search-status {
+    margin-top: 0.75rem;
+}
+/* The idle status only repeats the field's purpose. It stays a live region and shows once a query is typed. */
+.knowledge-search:has(input:placeholder-shown) .search-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+}
+.knowledge-starts > header,
+.collection-atlas > header,
+.tier-preview > header,
+.knowledge-ownership-map > header {
+    margin-bottom: 1.25rem;
+}
+.knowledge-starts > header p,
+.collection-atlas > header p,
+.tier-preview > header p,
+.knowledge-ownership-map > header p {
+    margin-top: 0.5rem;
+    max-width: 66ch;
+    color: var(--bone-2);
+}
+.knowledge-starts > div,
+.collection-lines {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.25rem;
+}
+.knowledge-starts a,
+.knowledge-gateways > a,
+.collection-lines a,
+.knowledge-map-rows a,
+.tier-preview a {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr) 1rem;
+    gap: 0.85rem;
+    /* Rows in a two-column list share a height, so titles start at the top to line up across columns. */
+    align-items: start;
+    margin-inline: -0.85rem;
+    padding: 1rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    border-radius: var(--radius);
+    color: var(--bone);
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+}
+.knowledge-starts a:hover,
+.collection-lines a:hover,
+.knowledge-map-rows a:hover,
+.tier-preview a:hover {
+    background: var(--hover);
+}
+.knowledge-start-copy,
+.knowledge-gateways a > div,
+.collection-lines a > span,
+.knowledge-map-rows a > span {
+    display: grid;
+    gap: 0.3rem;
+}
+.knowledge-starts strong,
+.knowledge-gateways strong,
+.collection-lines strong,
+.knowledge-map-rows strong {
+    font-weight: 600;
+    line-height: 1.3;
+}
+.knowledge-start-copy > span,
+.knowledge-gateways a > div > span,
+.collection-lines small,
+.knowledge-map-rows small {
+    color: var(--bone-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+}
+.knowledge-starts a > .ph,
+.knowledge-gateways a > .ph,
+.collection-lines a > .ph,
+.knowledge-map-rows a > .ph,
+.tier-preview a > .ph {
+    align-self: center;
+    color: var(--brass);
+}
+.knowledge-gateways {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-block: 2rem 3rem;
+}
+.knowledge-gateways > a {
+    margin-inline: 0;
+    padding: 1.25rem 1.15rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque-brass);
+    box-shadow: var(--bevel-card);
+    transition:
+        background-color 0.16s ease,
+        border-color 0.16s ease,
+        box-shadow 0.16s ease;
+}
+.knowledge-gateways > a:hover {
+    border-color: var(--brass);
+    background: linear-gradient(rgb(210 176 108 / 0.08), rgb(210 176 108 / 0.08)), var(--surface-plaque-brass);
+    box-shadow: var(--bevel-card-hover);
+}
+.knowledge-gateways > a:is(:active, [data-action-pressed]) {
+    box-shadow:
+        inset 0 0 0 100rem var(--press-tint, rgb(155 216 175 / 0.12)),
+        var(--bevel-card);
+}
+.knowledge-beginner-bridge {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    margin-block: 2rem 3rem;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid var(--line-2);
+    border-left: 3px solid var(--brass);
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+    box-shadow: var(--bevel-card);
+}
+.knowledge-beginner-bridge h2 {
+    max-width: 32ch;
+    margin: 0.35rem 0 0.75rem;
+    font-size: 1.75rem;
+}
+.knowledge-beginner-bridge p {
+    max-width: 60ch;
+    color: var(--bone-2);
+}
+.knowledge-beginner-bridge > a {
+    flex: none;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid var(--line-3);
+    border-radius: var(--radius);
+    background-color: var(--ink-3);
+    box-shadow: var(--bevel-top);
+    color: var(--bone);
+    font-weight: 600;
+    text-decoration: none;
+}
+.knowledge-beginner-bridge > a:hover {
+    border-color: var(--brass);
+    background-color: var(--ink-4);
+}
+.knowledge-beginner-bridge > a:is(:active, [data-action-pressed]) {
+    box-shadow:
+        inset 0 0 0 100rem var(--press-tint, rgb(155 216 175 / 0.12)),
+        var(--bevel-top);
+}
+.knowledge-ownership-map {
+    display: grid;
+    grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
+    gap: 2.25rem;
+}
+.knowledge-map-rows {
+    min-width: 0;
+}
+.tier-preview > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 2.25rem;
+}
+.tier-preview a {
+    grid-template-columns: 1.875rem minmax(0, 1fr) 1rem;
+    align-items: center;
+}
+@media (max-width: 1100px) {
+    .knowledge-ownership-map {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.5rem;
+    }
+    .knowledge-beginner-bridge {
+        flex-direction: column;
+        align-items: start;
+    }
+}
+@media (max-width: 52rem) {
+    .knowledge-head {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .knowledge-field-case {
+        grid-column: 1;
+        grid-row: 1;
+        position: absolute;
+        inset: -1rem -1rem auto auto;
+        width: 16rem;
+        opacity: 0.3;
+        pointer-events: none;
+        z-index: -1;
+    }
+    .knowledge-head h1 {
+        font-size: clamp(2.2rem, 8vw, 3rem);
+    }
+    .knowledge-search {
+        grid-column: 1;
+    }
+    .knowledge-search kbd {
+        display: none;
+    }
+    .knowledge-search .search-line input {
+        font-size: 1rem;
+    }
+    .knowledge-starts > div,
+    .knowledge-gateways,
+    .collection-lines,
+    .tier-preview > div {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .knowledge-gateways {
+        gap: 1rem;
+    }
+    .knowledge-beginner-bridge {
+        padding: 1.5rem;
+        gap: 1rem;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .knowledge-starts a,
+    .knowledge-gateways > a,
+    .collection-lines a,
+    .knowledge-map-rows a,
+    .tier-preview a {
+        transition: none;
+    }
+}

@@ -1,0 +1,35 @@
+---
+import RatingMark from '../RatingMark.astro';
+import SubjectArtwork from '../SubjectArtwork.astro';
+import { divineThemeStyle, getDivineTheme } from '../../lib/divine-theme';
+import { getRecord, getRecordLinkLabel, recordHref } from '../../lib/publication';
+import { getRecordSubjectArt } from '../../lib/subject-art';
+
+type Props = {
+    reference: { id: string; recordType: string };
+    rating?: string;
+    detail?: string;
+    reason?: string;
+    class?: string;
+};
+const { reference, rating, detail, reason, class: className } = Astro.props;
+const record = getRecord(`${reference.recordType}:${reference.id}`);
+if (!record) {
+    throw new Error('Build pick requires a published record.');
+}
+const theme = record.recordType === 'mechanics/boon' ? getDivineTheme(record) : null;
+---
+
+<a
+    class:list={['pick', className]}
+    href={recordHref(record)}
+    style={theme ? divineThemeStyle(theme) : undefined}
+    data-divine-pick={theme?.slug}>
+    <SubjectArtwork subject={getRecordSubjectArt(record)} size='row' />
+    <span class='pick-copy'>
+        <strong>{getRecordLinkLabel(record)}</strong>
+        {detail && <small>{detail}</small>}
+        {reason && <span class='pick-reason'>{reason}</span>}
+    </span>
+    {rating && <RatingMark rating={rating} size='sm' />}
+</a>

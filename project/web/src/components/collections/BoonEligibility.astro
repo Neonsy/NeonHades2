@@ -1,0 +1,264 @@
+---
+import RecordLink from '../RecordLink.astro';
+import { divineThemeStyle, getDivineTheme, type DivineTheme } from '../../lib/divine-theme';
+import { getFieldBySuffix, getRecord, type PublicationRecord } from '../../lib/publication';
+import { collectReferences, recordSummary } from '../../lib/presentation';
+import type { CollectionViewModel } from '../../lib/collection-view-model';
+
+type Props = Pick<CollectionViewModel, 'legendaryBoons' | 'duoBoons'>;
+const { legendaryBoons, duoBoons } = Astro.props;
+
+const duoGodThemes = (record: PublicationRecord): DivineTheme[] => {
+    const bySlug = new Map<string, DivineTheme>();
+    const addGodReference = (reference: { id: string; recordType: string }): void => {
+        if (reference.recordType !== 'mechanics/god') {
+            return;
+        }
+        const godRecord = getRecord(`${reference.recordType}:${reference.id}`);
+        if (!godRecord) {
+            return;
+        }
+        const theme = getDivineTheme(godRecord);
+        if (theme) {
+            bySlug.set(theme.slug, theme);
+        }
+    };
+    const directGodField = getFieldBySuffix(record, 'god');
+    if (directGodField !== undefined) {
+        for (const reference of collectReferences(directGodField, 10)) {
+            addGodReference(reference);
+        }
+    }
+    if (bySlug.size < 2) {
+        const prereqField = getFieldBySuffix(record, 'prerequisites');
+        if (prereqField !== undefined) {
+            for (const reference of collectReferences(prereqField, 80)) {
+                if (reference.recordType !== 'mechanics/boon') {
+                    continue;
+                }
+                const prereqBoon = getRecord(`${reference.recordType}:${reference.id}`);
+                const prereqGodField = prereqBoon ? getFieldBySuffix(prereqBoon, 'god') : undefined;
+                if (prereqGodField !== undefined) {
+                    for (const godRef of collectReferences(prereqGodField, 10)) {
+                        addGodReference(godRef);
+                    }
+                }
+            }
+        }
+    }
+    return [...bySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
+};
+
+const duoCards = duoBoons.map((record) => ({
+    record,
+    gods: duoGodThemes(record),
+    summary: recordSummary(record),
+}));
+
+const pantheonBySlug = new Map<string, DivineTheme>();
+for (const card of duoCards) {
+    for (const god of card.gods) {
+        pantheonBySlug.set(god.slug, god);
+    }
+}
+const pantheonGods = [...pantheonBySlug.values()].sort((a, b) => a.name.localeCompare(b.name));
+---
+
+<section class='boon-eligibility-guide' aria-labelledby='boon-eligibility-title'>
+    <header>
+        <h2 id='boon-eligibility-title'>Make rare Boons eligible on purpose.</h2>
+        <p>
+            Prerequisites make a Legendary or Duo Boon eligible to appear. They do not guarantee the next offering. Open
+            a Boon above to see every acceptable prerequisite with its icon.
+        </p>
+    </header>
+    <div>
+        <article id='legendary-boon-requirements'>
+            <h3>Meet every prerequisite group.</h3>
+            <p>
+                Hold one qualifying Boon from each group shown on that Legendary Boon's record. Some Legendaries require
+                more than two groups, so check the exact record before routing a night around one.
+            </p>
+            <details>
+                <summary>Browse {legendaryBoons.length} Legendary Boons</summary>
+                <div class='reference-cloud'>
+                    {
+                        legendaryBoons.map((record) => (
+                            <RecordLink reference={{ id: record.id, recordType: record.recordType }} />
+                        ))
+                    }
+                </div>
+            </details>
+        </article>
+        <article id='duo-boon-requirements'>
+            <h3>Satisfy both prerequisite sides.</h3>
+            <p>
+                Hold one qualifying Boon from each prerequisite group shown on that Duo Boon's record. The eligible
+                choices differ by Duo, so the two gods alone are not enough.
+            </p>
+            <div class='duo-synergy-finder' data-duo-finder>
+                <div class='duo-synergy-pantheon' role='group' aria-label='Choose up to two Olympians'>
+                    {
+                        pantheonGods.map((theme) => (
+                            <button
+                                type='button'
+                                class='duo-god-btn'
+                                aria-pressed='false'
+                                data-synergy-god={theme.slug}
+                                data-synergy-god-name={theme.name}
+                                style={divineThemeStyle(theme)}>
+                                <img
+                                    src={`/art/gods/symbols/${theme.slug}.webp`}
+                                    alt=''
+                                    width='64'
+                                    height='64'
+                                    loading='lazy'
+                                    decoding='async'
+                                />
+                                <span>{theme.name}</span>
+                            </button>
+                        ))
+                    }
+                </div>
+                <div class='duo-synergy-bar'>
+                    <p class='duo-synergy-status' data-duo-status aria-live='polite'>
+                        Select one Olympian to see their Duo Boons, or two for their exact pairing.
+                    </p>
+                    <button type='button' class='toggle duo-synergy-clear' data-duo-clear hidden>Clear pair</button>
+                </div>
+                <div class='duo-synergy-results' data-duo-results hidden>
+                    {
+                        duoCards.map((card) => (
+                            <div
+                                class='duo-synergy-card'
+                                data-duo-card
+                                data-duo-gods={card.gods.map((god) => god.slug).join(' ')}
+                                hidden>
+                                <div class='duo-synergy-card-head'>
+                                    <RecordLink
+                                        reference={{ id: card.record.id, recordType: card.record.recordType }}
+                                        artSize='identity'
+                                    />
+                                    <div class='duo-synergy-pair'>
+                                        {card.gods.map((god) => (
+                                            <span class='duo-synergy-god-tag' style={divineThemeStyle(god)}>
+                                                <span class='dot' aria-hidden='true' />
+                                                {god.name}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                                {card.summary && <p class='duo-synergy-summary'>{card.summary}</p>}
+                            </div>
+                        ))
+                    }
+                </div>
+            </div>
+            <details>
+                <summary>Browse {duoBoons.length} Duo Boons</summary>
+                <div class='reference-cloud'>
+                    {
+                        duoBoons.map((record) => (
+                            <RecordLink reference={{ id: record.id, recordType: record.recordType }} />
+                        ))
+                    }
+                </div>
+            </details>
+        </article>
+    </div>
+</section>
+
+<script>
+    const initDuoSynergyFinder = (): void => {
+        const finder = document.querySelector<HTMLElement>('[data-duo-finder]');
+        if (!finder || finder.dataset.duoFinderReady === 'true') {
+            return;
+        }
+        finder.dataset.duoFinderReady = 'true';
+        const buttons = [...finder.querySelectorAll<HTMLButtonElement>('[data-synergy-god]')];
+        const cards = [...finder.querySelectorAll<HTMLElement>('[data-duo-card]')];
+        const results = finder.querySelector<HTMLElement>('[data-duo-results]');
+        const status = finder.querySelector<HTMLElement>('[data-duo-status]');
+        const clearButton = finder.querySelector<HTMLButtonElement>('[data-duo-clear]');
+        const nameBySlug = new Map(
+            buttons.map((button) => [
+                button.dataset.synergyGod || '',
+                button.dataset.synergyGodName || button.textContent?.trim() || '',
+            ])
+        );
+        const defaultPrompt = 'Select one Olympian to see their Duo Boons, or two for their exact pairing.';
+        let selected: string[] = [];
+
+        const render = (): void => {
+            for (const button of buttons) {
+                const slug = button.dataset.synergyGod || '';
+                button.setAttribute('aria-pressed', String(selected.includes(slug)));
+            }
+            if (clearButton) {
+                clearButton.hidden = selected.length === 0;
+            }
+            if (selected.length === 0) {
+                if (results) {
+                    results.hidden = true;
+                }
+                for (const card of cards) {
+                    card.hidden = true;
+                }
+                if (status) {
+                    status.textContent = defaultPrompt;
+                }
+                return;
+            }
+            let matched = 0;
+            for (const card of cards) {
+                const gods = (card.dataset.duoGods || '').split(' ').filter(Boolean);
+                const visible = selected.every((slug) => gods.includes(slug));
+                card.hidden = !visible;
+                if (visible) {
+                    matched++;
+                }
+            }
+            if (results) {
+                results.hidden = false;
+            }
+            if (status) {
+                if (selected.length === 1) {
+                    const first = nameBySlug.get(selected[0]) || selected[0];
+                    status.textContent = `Showing ${matched} Duo Boons for ${first}. Select a second Olympian to narrow to one pairing.`;
+                } else {
+                    const first = nameBySlug.get(selected[0]) || selected[0];
+                    const second = nameBySlug.get(selected[1]) || selected[1];
+                    status.textContent =
+                        matched === 1
+                            ? `Showing 1 Duo Boon for ${first} and ${second}.`
+                            : matched > 1
+                              ? `Showing ${matched} Duo Boons for ${first} and ${second}.`
+                              : `No Duo Boon pairs ${first} and ${second}.`;
+                }
+            }
+        };
+
+        for (const button of buttons) {
+            button.addEventListener('click', () => {
+                const slug = button.dataset.synergyGod || '';
+                if (!slug) {
+                    return;
+                }
+                if (selected.includes(slug)) {
+                    selected = selected.filter((item) => item !== slug);
+                } else if (selected.length >= 2) {
+                    selected = [selected[1], slug];
+                } else {
+                    selected = [...selected, slug];
+                }
+                render();
+            });
+        }
+        clearButton?.addEventListener('click', () => {
+            selected = [];
+            render();
+        });
+    };
+
+    initDuoSynergyFinder();
+</script>

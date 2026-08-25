@@ -1,0 +1,39 @@
+---
+type Props = { surface: string };
+const { surface } = Astro.props;
+const [domain = 'knowledge', variant = domain] = surface.trim().split(/\s+/u);
+---
+
+<!--
+    The fixed night behind every page: a surface-tinted vertical gradient, a breathing radial rim, a drifting moonlit
+    veil, a Crossroads lunar astrolabe sigil, and ambient motes populated by the shell runtime unless reduced motion is set.
+-->
+<div class='world-atmosphere' data-world-atmosphere={domain} data-world-variant={variant} aria-hidden='true'>
+    <div class='world-atmosphere-rim'></div>
+    <div class='world-atmosphere-veil'></div>
+    <svg class='world-atmosphere-sigil' viewBox='0 0 600 600' focusable='false' aria-hidden='true'>
+        <g fill='none' stroke='currentColor' stroke-width='0.9'>
+            <circle cx='300' cy='300' r='282'></circle>
+            <circle cx='300' cy='300' r='264' stroke-dasharray='2 10'></circle>
+            <circle cx='300' cy='300' r='212'></circle>
+            <circle cx='300' cy='300' r='146' stroke-dasharray='1 7'></circle>
+            <circle cx='300' cy='300' r='68'></circle>
+        </g>
+        <g fill='none' stroke='currentColor' stroke-width='0.6' opacity='0.72'>
+            <line x1='300' y1='10' x2='300' y2='590'></line>
+            <line x1='10' y1='300' x2='590' y2='300'></line>
+            <line x1='95' y1='95' x2='505' y2='505'></line>
+            <line x1='505' y1='95' x2='95' y2='505'></line>
+            <polygon points='300,154 342,258 446,300 342,342 300,446 258,342 154,300 258,258'></polygon>
+            <polygon points='300,232 368,300 300,368 232,300'></polygon>
+        </g>
+        <g fill='none' stroke='currentColor' stroke-width='1.1'>
+            <path d='M 284 72 A 24 24 0 1 0 316 104 A 18 18 0 1 1 284 72 Z'></path>
+            <circle cx='512' cy='300' r='7'></circle>
+            <circle cx='88' cy='300' r='7'></circle>
+            <circle cx='300' cy='512' r='6'></circle>
+            <circle cx='300' cy='300' r='5'></circle>
+        </g>
+    </svg>
+    <div class='world-atmosphere-particles'></div>
+</div>

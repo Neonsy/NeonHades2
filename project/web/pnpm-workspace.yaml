@@ -1,0 +1,33 @@
+allowBuilds:
+    '@tsparticles/engine': true
+    esbuild: true
+    sharp: true
+    workerd: true
+minimumReleaseAgeExclude:
+    - '@astrojs/internal-helpers@0.10.4'
+    - '@astrojs/markdown-satteri@0.3.7'
+    - '@bruits/satteri-darwin-arm64@0.10.3'
+    - '@bruits/satteri-darwin-x64@0.10.3'
+    - '@bruits/satteri-linux-arm64-gnu@0.10.3'
+    - '@bruits/satteri-linux-arm64-musl@0.10.3'
+    - '@bruits/satteri-linux-x64-gnu@0.10.3'
+    - '@bruits/satteri-linux-x64-musl@0.10.3'
+    - '@bruits/satteri-wasm32-wasi@0.10.3'
+    - '@bruits/satteri-win32-arm64-msvc@0.10.3'
+    - '@bruits/satteri-win32-x64-msvc@0.10.3'
+    - satteri@0.10.3
+    - '@cloudflare/workers-utils@0.62.0'
+    - miniflare@5.20261203.0-beta
+    - wrangler@4.171.1
+overrides:
+    'undici@>=8 <8.12.2': '>=8.12.2'
+    'fast-uri@<3.1.9': '>=3.1.9'
+    'brace-expansion@<1.1.21': '>=1.1.21'
+    'source-map-js@<1.2.2': '>=1.2.2'
+    'postcss-selector-parser@<7.1.6': '>=7.1.6'
+    'cross-spawn@<7.1.1': '>=7.1.1'
+# eslint-plugin-astro 3 requires both ESLint 10 and eslint-plugin-jsx-a11y 6.10.2.
+# The jsx-a11y peer range has not added ESLint 10 yet.
+peerDependencyRules:
+    allowedVersions:
+        'eslint-plugin-jsx-a11y@6.10.2>eslint': '10'

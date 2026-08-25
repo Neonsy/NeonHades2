@@ -1,0 +1,125 @@
+---
+import SubjectArtwork from '../SubjectArtwork.astro';
+import RatingMark from '../RatingMark.astro';
+import NeedsPeek from './NeedsPeek.astro';
+import CollectionPortrait from './CollectionPortrait.astro';
+import { divineThemeStyle } from '../../lib/divine-theme';
+import { getFieldBySuffix } from '../../lib/publication';
+import type { PeekBodies } from '../../lib/collection-view-model/peek-bodies';
+import type { CollectionViewModel } from '../../lib/collection-view-model';
+
+type Props = Pick<CollectionViewModel, 'boonGroups'> & { bodies: PeekBodies };
+const { boonGroups: groups, bodies } = Astro.props;
+---
+
+<div class='boon-pantheon'>
+    <div class='divine-houses'>
+        {
+            groups.map((group) => (
+                <details
+                    id={group.id}
+                    class='godsec divine-house'
+                    style={group.theme ? divineThemeStyle(group.theme) : undefined}
+                    data-record-group
+                    data-group={group.id}
+                    open>
+                    <summary class='sticky-head'>
+                        {group.theme ? (
+                            <CollectionPortrait subject={group.art} />
+                        ) : (
+                            <span class='portrait portrait-lg shared-boon-mark' aria-hidden='true'>
+                                <img
+                                    src='/art/gods/symbols/shared.webp'
+                                    alt=''
+                                    width='64'
+                                    height='64'
+                                    loading='lazy'
+                                    decoding='async'
+                                />
+                            </span>
+                        )}
+                        <h2>{group.name}</h2>
+                        <span class='count' data-group-count>
+                            {group.rows.length} records
+                        </span>
+                        <i class='ph ph-caret-down' aria-hidden='true' />
+                    </summary>
+                    <p class='collection-group-rule'>{group.rule}</p>
+                    <table class='boon-grid grid'>
+                        <thead>
+                            <tr>
+                                <>
+                                    <th scope='col'>Boon</th>
+                                    <th scope='col'>Slot</th>
+                                    <th scope='col'>Effect</th>
+                                    <th scope='col'>Element</th>
+                                    <th scope='col'>Needs</th>
+                                    <th scope='col' class='r'>
+                                        Value
+                                    </th>
+                                </>
+                            </tr>
+                        </thead>
+                        <tbody data-record-index>
+                            {group.rows.map((row, index) => {
+                                // The god row links to the god page. Its availability sentence is the group rule above.
+                                const overview = row.record.recordType === 'mechanics/god';
+                                const rawElements = getFieldBySuffix(row.record, 'elements');
+                                const rowElements = Array.isArray(rawElements)
+                                    ? rawElements.filter((value): value is string => typeof value === 'string')
+                                    : [];
+                                const elementSlugs = rowElements.map((value) => value.toLowerCase()).join(' ');
+                                return (
+                                    <tr
+                                        data-record-row
+                                        data-record-type={row.kind}
+                                        data-kind={row.kind}
+                                        data-elements={elementSlugs || undefined}
+                                        data-filter={`${row.filter} ${group.name.toLowerCase()}`}>
+                                        <td class='name' data-label='Boon'>
+                                            <a class='row-link' href={row.href}>
+                                                <span class='thumb'>
+                                                    <SubjectArtwork subject={row.art} size='row' />
+                                                    <span>
+                                                        {row.name}
+                                                        {overview && <small>Overview</small>}
+                                                    </span>
+                                                </span>
+                                            </a>
+                                        </td>
+                                        <td class='boon-slot' data-label='Slot'>
+                                            {row.cells[0]?.text}
+                                        </td>
+                                        <td class='boon-effect' data-label='Effect'>
+                                            {overview ? '' : row.summary}
+                                        </td>
+                                        <td class='boon-element' data-label='Element'>
+                                            {rowElements.length > 0 && (
+                                                <span
+                                                    class='boon-element-pill'
+                                                    data-element={rowElements[0].toLowerCase()}>
+                                                    <span class='element-dot' aria-hidden='true' />
+                                                    {row.cells[1]?.text}
+                                                </span>
+                                            )}
+                                        </td>
+                                        <td class='boon-needs' data-label='Needs'>
+                                            <NeedsPeek
+                                                bodies={bodies}
+                                                id={`${group.id}-${index}-needs`}
+                                                needs={row.needs}
+                                            />
+                                        </td>
+                                        <td class='r boon-value' data-label='Value'>
+                                            <RatingMark rating={row.rating} />
+                                        </td>
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
+                </details>
+            ))
+        }
+    </div>
+</div>

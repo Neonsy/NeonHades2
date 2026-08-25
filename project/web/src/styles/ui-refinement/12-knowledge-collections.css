@@ -1,0 +1,45 @@
+/* Keep compact peeks inside the reading column and above neighboring rows. */
+[data-surface='collection'] .peek {
+    max-height: min(28rem, 60vh);
+    overflow-y: auto;
+}
+[data-surface='collection'] .peek.peek-above {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+}
+[data-surface='collection'] .needs:hover,
+[data-surface='collection'] .needs:focus-within {
+    z-index: 9;
+}
+[data-surface='collection'] .peek-group {
+    padding: 0;
+}
+[data-surface='collection'] .peek-item {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+}
+.collection-row-cell .peek,
+.collection-row-needs .peek {
+    right: 0;
+}
+.boon-grid tr:has(.needs:hover),
+.boon-grid tr:has(.needs:focus-within) {
+    z-index: 5;
+}
+@media (max-width: 80rem) {
+    .collection-row-cell .peek,
+    .collection-row-needs .peek {
+        left: 0;
+        right: auto;
+    }
+}
+@media (max-width: 52rem) {
+    .boon-needs .peek {
+        left: 0;
+        right: auto;
+    }
+}
+
+table.collection-rows tr:has(.needs:hover),
+table.collection-rows tr:has(.needs:focus-within) {
+    z-index: 5;
+}

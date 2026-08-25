@@ -1,0 +1,13 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@source inline('flex w-full flex-wrap items-center gap-2');
+
+@theme inline {
+    --font-body: 'Source Sans 3 Variable', 'Segoe UI', system-ui, sans-serif;
+    --font-display: 'Alegreya Variable', 'Iowan Old Style', Georgia, serif;
+    --text-body: var(--type-body);
+    --text-support: var(--type-support);
+    --text-display: var(--type-display);
+    --text-section: var(--type-section);
+}

@@ -1,0 +1,66 @@
+---
+import { guideChapters, guideMilestones, type GuideChapter } from '../../content/guide';
+import { getChapterProgressChecks } from '../../content/guide-progress';
+import { getContentRecords, getRecordLinkLabel } from '../../lib/publication';
+import { getRecordSubjectArt } from '../../lib/subject-art';
+import SubjectArtwork from '../SubjectArtwork.astro';
+
+type Props = { chapter: GuideChapter };
+const { chapter } = Astro.props;
+const index = guideChapters.findIndex((candidate) => candidate.id === chapter.id);
+const milestone = guideMilestones.find((candidate) => candidate.id === chapter.milestone);
+const checks = getChapterProgressChecks(chapter);
+const loadoutText = chapter.loadout
+    ? [chapter.loadout.summary, ...chapter.loadout.items.map((item) => item.value)].join(' ')
+    : '';
+const loadoutWeaponKeys = new Set(
+    chapter.loadout?.items.flatMap((item) =>
+        (item.references ?? [])
+            .filter((reference) => reference.recordType === 'mechanics/weapon')
+            .map((reference) => `${reference.recordType}:${reference.id}`)
+    ) ?? []
+);
+const loadoutWeapons = getContentRecords().filter((record) => {
+    if (record.recordType !== 'mechanics/weapon') return false;
+    // Loadouts use full weapon names and short forms such as Staff.
+    const name = getRecordLinkLabel(record);
+    const shortName = name.split(' ').at(-1) ?? name;
+    return loadoutWeaponKeys.has(record.key) || new RegExp(`\\b${shortName}\\b`, 'i').test(loadoutText);
+});
+const weapon = loadoutWeapons.length === 1 ? loadoutWeapons[0] : undefined;
+---
+
+<header class='pagehead guide-chapter-head'>
+    <p class='eyebrow'>Chapter {index + 1} of {guideChapters.length} · {milestone?.title}</p>
+    <h1>{chapter.title}</h1>
+    <p class='lead'>{chapter.objective}</p>
+    <div class='meta'>
+        {
+            weapon && (
+                <span class='chip'>
+                    <SubjectArtwork subject={getRecordSubjectArt(weapon)} size='inline' />
+                    {getRecordLinkLabel(weapon)}
+                </span>
+            )
+        }
+        <span class='chip'>Spoilers: <b>{chapter.spoilerLevel}</b></span>
+        <span class='chip needs'>
+            <button type='button' class='needs-trigger' aria-describedby='ready-check-peek'>
+                {checks.length} ready checks
+            </button>
+            <span class='peek' id='ready-check-peek' role='tooltip'>
+                <b>Ready when these are done</b>
+                {
+                    checks.map((check) => (
+                        <span class='peek-item'>
+                            <>
+                                <i class='ph ph-check' aria-hidden='true' />
+                                <span>{check.label}</span>
+                            </>
+                        </span>
+                    ))
+                }
+            </span>
+        </span>
+    </div>
+</header>

@@ -1,0 +1,107 @@
+---
+type Props = {
+    title: string;
+    resource?: boolean;
+    kinds?: Array<{ name: string; count: number }>;
+    groups?: Array<{ id: string; name: string; count: number; accent?: string }>;
+    elements?: Array<{ id: string; name: string; count: number }>;
+    count: number;
+};
+const { title, resource = false, kinds = [], groups = [], elements = [], count } = Astro.props;
+const label = resource ? 'Filter reward and material details' : `Filter ${title}`;
+const placeholder = resource ? 'Try Daedalus Hammer, Silver, or Nightmare' : `Find something in ${title.toLowerCase()}`;
+---
+
+{
+    !resource && kinds.length > 1 && (
+        <details class='collection-kind-disclosure'>
+            <summary>Filters by kind</summary>
+            <div class='collection-kind-controls' role='group' aria-label='Filter by kind'>
+                <button type='button' class='toggle' data-kind-filter='all' aria-pressed='true'>
+                    All <span class='count'>{count}</span>
+                </button>
+                {kinds.map((kind) => (
+                    <button type='button' class='toggle' data-kind-filter={kind.name} aria-pressed='false'>
+                        {kind.name} <span class='count'>{kind.count}</span>
+                    </button>
+                ))}
+            </div>
+        </details>
+    )
+}
+<div class:list={['toolbar', 'collection-toolbar', resource && 'resource-filter']}>
+    <div class='toolbar-row'>
+        <label class='collection-filter-control filter' for='collection-filter'>
+            <i class='ph ph-magnifying-glass' aria-hidden='true'></i>
+            <span class='visually-hidden'>{label}</span>
+            <input id='collection-filter' type='search' {placeholder} autocomplete='off' />
+        </label>
+        <div class='collection-kind-controls' role='group' aria-label='Filter by kind'>
+            <button type='button' class='toggle' data-kind-filter='all' aria-pressed='true'
+                >All <span class='count'>{count}</span></button
+            >
+            {
+                !resource &&
+                    kinds.length > 1 &&
+                    kinds.map((kind) => (
+                        <button type='button' class='toggle' data-kind-filter={kind.name} aria-pressed='false'>
+                            {kind.name} <span class='count'>{kind.count}</span>
+                        </button>
+                    ))
+            }
+        </div>
+    </div>
+</div>
+{
+    /* Group chips stay out of the sticky bar so it keeps one compact row while the list scrolls. */
+    groups.length > 1 && (
+        <div class='collection-group-controls' role='group' aria-label='Filter by group'>
+            {groups.map((group) => (
+                <button
+                    type='button'
+                    class='toggle'
+                    data-group-filter={group.id}
+                    aria-pressed='false'
+                    style={group.accent ? `--accent:${group.accent}` : undefined}>
+                    {group.accent && (
+                        <img
+                            class='collection-god-symbol'
+                            src={`/art/gods/symbols/${group.id}.webp`}
+                            alt=''
+                            width='512'
+                            height='512'
+                            loading='eager'
+                            decoding='async'
+                        />
+                    )}
+                    {group.name} <span class='count'>{group.count}</span>
+                </button>
+            ))}
+        </div>
+    )
+}
+{
+    elements.length > 0 && (
+        <div class='collection-element-controls' role='group' aria-label='Filter by element'>
+            <span class='collection-element-label'>Element</span>
+            {elements.map((element) => (
+                <button
+                    type='button'
+                    class='toggle collection-element-toggle'
+                    data-element-filter={element.id}
+                    data-element={element.id}
+                    aria-pressed='false'>
+                    <span class='element-dot' aria-hidden='true' />
+                    {element.name} <span class='count'>{element.count}</span>
+                </button>
+            ))}
+        </div>
+    )
+}
+<div class='collection-filter-feedback'>
+    <p id='collection-status' class='collection-status' aria-live='polite'></p>
+    <button type='button' class='toggle collection-clear-filters' data-clear-filters hidden>
+        <i class='ph ph-arrow-counter-clockwise' aria-hidden='true'></i>
+        Clear filters
+    </button>
+</div>

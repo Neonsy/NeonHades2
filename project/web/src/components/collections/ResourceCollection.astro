@@ -1,0 +1,460 @@
+---
+import { getCollectionSubjectArt, getRecordSubjectArt, requireSubjectArt } from '../../lib/subject-art';
+import ResourceToken from '../ResourceToken.astro';
+import SubjectArtwork from '../SubjectArtwork.astro';
+import { getRecordName, recordHref } from '../../lib/publication';
+import { recordSummary } from '../../lib/presentation';
+import type { CollectionViewModel } from '../../lib/collection-view-model';
+
+type Props = Pick<
+    CollectionViewModel,
+    | 'runRewardRecords'
+    | 'fishRows'
+    | 'toolRows'
+    | 'cultivationRows'
+    | 'mysterySeedRows'
+    | 'marketSections'
+    | 'resourceName'
+    | 'titleCase'
+>;
+const {
+    runRewardRecords,
+    fishRows,
+    toolRows,
+    cultivationRows,
+    mysterySeedRows,
+    marketSections,
+    resourceName,
+    titleCase,
+} = Astro.props;
+---
+
+<div class='economy-reference'>
+    <details class='godsec economy-group' data-record-group data-group='gathering-tools' open>
+        <summary class='sticky-head'
+            ><SubjectArtwork
+                subject={getCollectionSubjectArt('resources')}
+                size='row'
+                class='portrait portrait-lg'
+            /><h2>Gathering tools</h2><span class='count' data-group-count>{toolRows.length} records</span><i
+                class='ph ph-caret-down'
+                aria-hidden='true'></i></summary
+        >
+        <section id='gathering-tools' aria-labelledby='gathering-tools-title'>
+            <header>
+                <span id='gathering-tools-title' class='visually-hidden'>Gathering tools</span>
+                <p>
+                    Night's Craftwork opens all four tool recipes. Craft the Crescent Pick first for Silver, then add
+                    each remaining tool when its route material becomes available. Greater Favor of Gaia unlocks their
+                    elemental upgrades.
+                </p>
+            </header>
+            <div class='reference-table-wrap'>
+                <table class='economy-grid grid'>
+                    <thead>
+                        <tr>
+                            <th scope='col'>Tool</th>
+                            <th scope='col'>What it gathers</th>
+                            <th scope='col'>Craft cost</th>
+                            <th scope='col'>Greater Favor of Gaia upgrade</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            toolRows.map((tool) => {
+                                if (!tool.baseRecord || !tool.upgradeRecord) {
+                                    throw new Error(
+                                        `Gathering tool is missing a base or upgraded record: ${tool.name}`
+                                    );
+                                }
+                                const baseArt = getRecordSubjectArt(tool.baseRecord);
+                                const upgradeArt = getRecordSubjectArt(tool.upgradeRecord);
+                                return (
+                                    <tr
+                                        data-record-row
+                                        data-kind='Gathering tool'
+                                        data-filter={`${tool.name} ${tool.purpose} ${tool.upgradeEffect}`.toLowerCase()}>
+                                        <th scope='row'>
+                                            <span class='tool-identity'>
+                                                <SubjectArtwork subject={baseArt} size='row' />
+                                                <span>{tool.name}</span>
+                                            </span>
+                                        </th>
+                                        <td data-label='What it gathers'>{tool.purpose}</td>
+                                        <td data-label='Craft cost'>
+                                            <span class='resource-amounts'>
+                                                {tool.craftCosts.map(({ amount, resource }) => (
+                                                    <ResourceToken amount={amount} name={resourceName(resource)} />
+                                                ))}
+                                            </span>
+                                        </td>
+                                        <td data-label='Greater Favor of Gaia upgrade'>
+                                            <span class='tool-upgrade'>
+                                                <SubjectArtwork subject={upgradeArt} size='row' />
+                                                <span>
+                                                    <strong class='resource-amounts'>
+                                                        {tool.upgradeCosts.map(({ amount, resource }) => (
+                                                            <ResourceToken
+                                                                amount={amount}
+                                                                name={resourceName(resource)}
+                                                            />
+                                                        ))}
+                                                    </strong>
+                                                    <span>{tool.upgradeEffect}</span>
+                                                </span>
+                                            </span>
+                                        </td>
+                                    </tr>
+                                );
+                            })
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </details>
+    <details class='godsec economy-group' data-record-group data-group='cultivation' open>
+        <summary class='sticky-head'
+            ><SubjectArtwork
+                subject={getCollectionSubjectArt('resources')}
+                size='row'
+                class='portrait portrait-lg'
+            /><h2>Garden harvests</h2><span class='count' data-group-count>{cultivationRows.length} records</span><i
+                class='ph ph-caret-down'
+                aria-hidden='true'></i></summary
+        >
+        <section id='cultivation' aria-labelledby='cultivation-title'>
+            <header>
+                <span id='cultivation-title' class='visually-hidden'>Garden harvests</span>
+                <p>
+                    Entering a new chamber normally advances the garden clock by one tick. Some special time-passage
+                    events advance it further. Plant long crops before a full route and short crops when only a few
+                    encounters remain.
+                </p>
+            </header>
+            <div class='sortable-reference'>
+                <label>
+                    <span class='sort-control-copy'>Order garden harvests</span>
+                    <span class='sort-control-field'>
+                        <select data-table-sort>
+                            <option value='default'>Default</option>
+                            <option value='alpha'>A–Z</option>
+                            <option value='reverse-alpha'>Z–A</option>
+                            <option value='low'>Fewest clock ticks</option>
+                            <option value='high'>Most clock ticks</option>
+                        </select>
+                        <i class='ph ph-caret-right' aria-hidden='true'></i>
+                    </span>
+                </label>
+                <div class='reference-table-wrap'>
+                    <table class='economy-grid economy-rows grid' data-sort-table>
+                        <thead>
+                            <tr>
+                                <th scope='col'>Plant</th>
+                                <th scope='col'>Harvest</th>
+                                <th scope='col'>Yield</th>
+                                <th scope='col'>Clock ticks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                cultivationRows.map((crop, index) => (
+                                    <tr
+                                        data-record-row
+                                        data-kind='Cultivation'
+                                        data-filter={`${crop.seed} ${crop.harvest}`.toLowerCase()}
+                                        data-sort-name={crop.seed}
+                                        data-sort-value={crop.growTime}
+                                        data-sort-index={index}>
+                                        <th scope='row'>
+                                            <span class='economy-identity'>
+                                                <SubjectArtwork subject={requireSubjectArt(crop.seed)} size='row' />
+                                                <span>{crop.seed}</span>
+                                            </span>
+                                        </th>
+                                        <td data-label='Harvest'>
+                                            <ResourceToken name={crop.harvest} />
+                                        </td>
+                                        <td data-label='Yield'>{crop.amount}</td>
+                                        <td data-label='Clock ticks'>{crop.growTime}</td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </details>
+    <details class='godsec economy-group' data-record-group data-group='mystery-seeds' open>
+        <summary class='sticky-head'
+            ><SubjectArtwork
+                subject={getCollectionSubjectArt('resources')}
+                size='row'
+                class='portrait portrait-lg'
+            /><h2>What Mystery Seeds can grow</h2><span class='count' data-group-count
+                >{mysterySeedRows.length} records</span
+            ><i class='ph ph-caret-down' aria-hidden='true'></i></summary
+        >
+        <p>
+            Mystery Seeds always take 11 clock ticks. Their outcome is weighted, and later plants join the pool only
+            after you have gathered their own seeds once.
+        </p>
+        <div class='sortable-reference'>
+            <label>
+                <span class='sort-control-copy'>Order possible harvests</span>
+                <span class='sort-control-field'>
+                    <select data-table-sort>
+                        <option value='default'>Default</option>
+                        <option value='alpha'>A–Z</option>
+                        <option value='reverse-alpha'>Z–A</option>
+                        <option value='low'>Lowest relative chance</option>
+                        <option value='high'>Highest relative chance</option>
+                    </select>
+                    <i class='ph ph-caret-right' aria-hidden='true'></i>
+                </span>
+            </label>
+            <div class='reference-table-wrap'>
+                <table class='economy-grid economy-rows grid' data-sort-table>
+                    <thead>
+                        <tr>
+                            <th scope='col'>Possible harvest</th>
+                            <th scope='col'>Possible bonus seed</th>
+                            <th scope='col'>Relative chance</th>
+                            <th scope='col'>Condition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {
+                            mysterySeedRows.map((outcome, index) => (
+                                <tr
+                                    data-record-row
+                                    data-kind='Cultivation'
+                                    data-filter={`${outcome.harvest} ${outcome.bonusSeed} ${outcome.conditions.join(' ')}`.toLowerCase()}
+                                    data-sort-name={outcome.harvest}
+                                    data-sort-value={outcome.weight}
+                                    data-sort-index={index}>
+                                    <th scope='row'>
+                                        <span class='economy-identity'>
+                                            <SubjectArtwork subject={requireSubjectArt(outcome.harvest)} size='row' />
+                                            <span>{outcome.harvest}</span>
+                                        </span>
+                                    </th>
+                                    <td data-label='Possible bonus seed'>
+                                        {outcome.bonusSeed ? (
+                                            <ResourceToken name={outcome.bonusSeed} />
+                                        ) : (
+                                            'No bonus seed'
+                                        )}
+                                    </td>
+                                    <td data-label='Relative chance'>{outcome.weight}</td>
+                                    <td data-label='Condition'>
+                                        {outcome.conditions.join(' ') || 'Available from the start'}
+                                    </td>
+                                </tr>
+                            ))
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </details>
+
+    <details class='godsec economy-group' data-record-group data-group='fish-values' open>
+        <summary class='sticky-head'
+            ><SubjectArtwork
+                subject={getCollectionSubjectArt('resources')}
+                size='row'
+                class='portrait portrait-lg'
+            /><h2>Fish sale values</h2><span class='count' data-group-count>{fishRows.length} records</span><i
+                class='ph ph-caret-down'
+                aria-hidden='true'></i></summary
+        >
+        <section id='fish-values' aria-labelledby='fish-values-title'>
+            <header>
+                <span id='fish-values-title' class='visually-hidden'>Fish sale values</span>
+                <p>
+                    Complete Deathly Fortune to sell fish to the Wretched Broker. The sale gives Bones, it does not
+                    consume a material needed by another recipe.
+                </p>
+            </header>
+            <div class='sortable-reference'>
+                <label>
+                    <span class='sort-control-copy'>Order fish</span>
+                    <span class='sort-control-field'>
+                        <select data-table-sort>
+                            <option value='default'>Default</option>
+                            <option value='alpha'>A–Z</option>
+                            <option value='reverse-alpha'>Z–A</option>
+                            <option value='low'>Lowest sale value</option>
+                            <option value='high'>Highest sale value</option>
+                        </select>
+                        <i class='ph ph-caret-right' aria-hidden='true'></i>
+                    </span>
+                </label>
+                <div class='reference-table-wrap'>
+                    <table class='economy-grid economy-rows economy-rows--plain grid' data-sort-table>
+                        <thead>
+                            <tr>
+                                <th scope='col'>Fish</th>
+                                <th scope='col'>Region</th>
+                                <th scope='col'>Rarity</th>
+                                <th scope='col'>Sale value</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {
+                                fishRows.map((fish, index) => (
+                                    <tr
+                                        data-record-row
+                                        data-kind='Fish'
+                                        data-filter={`${fish.name} ${fish.region} ${fish.rarity}`.toLowerCase()}
+                                        data-href={fish.href}
+                                        data-sort-name={fish.name}
+                                        data-sort-value={fish.amount}
+                                        data-sort-index={index}>
+                                        <th scope='row'>
+                                            <span class='economy-identity'>
+                                                <SubjectArtwork subject={requireSubjectArt(fish.name)} size='row' />
+                                                <a href={fish.href}>{fish.name}</a>
+                                            </span>
+                                        </th>
+                                        <td data-label='Region'>{fish.region}</td>
+                                        <td data-label='Rarity'>{titleCase(fish.rarity)}</td>
+                                        <td data-label='Sale value'>
+                                            <ResourceToken amount={fish.amount} name={fish.currency} />
+                                        </td>
+                                    </tr>
+                                ))
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </details>
+    <details class='godsec economy-group' data-record-group data-group='broker-exchanges' open>
+        <summary class='sticky-head'
+            ><SubjectArtwork
+                subject={getCollectionSubjectArt('resources')}
+                size='row'
+                class='portrait portrait-lg'
+            /><h2>Wretched Broker exchanges</h2><span class='count' data-group-count
+                >{marketSections.reduce((count, market) => count + market.rows.length, 0)} records</span
+            ><i class='ph ph-caret-down' aria-hidden='true'></i></summary
+        >
+        <section id='broker-exchanges' aria-labelledby='broker-exchanges-title'>
+            <header>
+                <span id='broker-exchanges-title' class='visually-hidden'>Wretched Broker exchanges</span>
+                <p>
+                    The tables separate repeatable stock from late conversion sinks so the useful purchases are not
+                    buried among completion-only trades.
+                </p>
+            </header>
+            <div class='market-sections'>
+                {
+                    marketSections.map((market) => (
+                        <details
+                            data-record-group
+                            data-group='broker-exchanges'
+                            open={market.category !== 'Market Screen Exchange'}>
+                            <summary>{market.title}</summary>
+                            <p>{market.intro}</p>
+                            {market.sharedRules.length > 0 && (
+                                <ul class='market-rules'>
+                                    {market.sharedRules.map((rule) => (
+                                        <li>{rule}</li>
+                                    ))}
+                                </ul>
+                            )}
+                            <div class='reference-table-wrap'>
+                                <table class='economy-grid economy-rows grid'>
+                                    <thead>
+                                        <tr>
+                                            <th scope='col'>Give</th>
+                                            <th scope='col'>Receive</th>
+                                            {market.hasSpecificConditions && <th scope='col'>Additional condition</th>}
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {market.rows.map((row) => (
+                                            <tr
+                                                data-record-row
+                                                data-kind='Broker exchange'
+                                                data-filter={`${row.costs.map((cost) => resourceName(cost.resource)).join(' ')} ${resourceName(row.receive.resource)} ${row.conditions.join(' ')}`.toLowerCase()}>
+                                                <th scope='row'>
+                                                    <span class='resource-amounts'>
+                                                        {row.costs.map(({ amount, resource }) => (
+                                                            <ResourceToken
+                                                                amount={amount}
+                                                                name={resourceName(resource)}
+                                                            />
+                                                        ))}
+                                                    </span>
+                                                </th>
+                                                <td data-label='Receive'>
+                                                    <ResourceToken
+                                                        amount={row.receive.amount}
+                                                        name={resourceName(row.receive.resource)}
+                                                    />
+                                                </td>
+                                                {market.hasSpecificConditions && (
+                                                    <td data-label='Additional condition'>
+                                                        {row.conditions.join(' ')}
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </details>
+                    ))
+                }
+            </div>
+        </section>
+    </details>
+</div>
+
+<details class='godsec economy-group' data-record-group data-group='run-rewards' open>
+    <summary class='sticky-head'
+        ><SubjectArtwork subject={getCollectionSubjectArt('resources')} size='row' class='portrait portrait-lg' /><h2>
+            In-run rewards
+        </h2><span class='count' data-group-count>{runRewardRecords.length} records</span><i
+            class='ph ph-caret-down'
+            aria-hidden='true'></i></summary
+    >
+    <section id='run-rewards' class='resource-detail-section' aria-labelledby='run-rewards-title'>
+        <span id='run-rewards-title' class='visually-hidden'>In-run rewards</span>
+        <p>Open a reward to see what it changes during a night and when it should outrank another door.</p>
+        <ol class='record-index record-index-v2' data-record-index>
+            {
+                runRewardRecords.map((record, index) => {
+                    const name = getRecordName(record);
+                    const summary = recordSummary(record);
+                    const subjectArt = getRecordSubjectArt(record);
+                    return (
+                        <li
+                            data-record-row
+                            data-kind='Room reward'
+                            data-record-tone={index % 4}
+                            data-filter={`${name} in-run reward`.toLowerCase()}>
+                            <a class='record-index-link--illustrated' href={recordHref(record)}>
+                                <SubjectArtwork subject={subjectArt} size='row' />
+                                <span class='record-index-copy'>
+                                    <strong>{name}</strong>
+                                    <span>{summary}</span>
+                                </span>
+                                <i class='ph ph-arrow-right' aria-hidden='true' />
+                            </a>
+                        </li>
+                    );
+                })
+            }
+        </ol>
+    </section>
+</details>
+<section id='material-details' class='resource-index-intro' aria-labelledby='resource-index-title'>
+    <h2 id='resource-index-title'>Material details</h2>
+    <p>Open a material to see where it comes from and what consumes it.</p>
+</section>

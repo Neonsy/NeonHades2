@@ -1,0 +1,860 @@
+---
+import RecordField from '../../../components/RecordField.astro';
+import BackLink from '../../../components/BackLink.astro';
+import ReaderSections from '../../../components/ReaderSections.astro';
+import RelationshipGroup from '../../../components/RelationshipGroup.astro';
+import RegionMap from '../../../components/RegionMap.astro';
+import SubjectArtwork from '../../../components/SubjectArtwork.astro';
+import DivineSignature from '../../../components/DivineSignature.astro';
+import RatingMark from '../../../components/RatingMark.astro';
+import RelationshipRecordLink from '../../../components/RelationshipRecordLink.astro';
+import CrossroadsKnowledge from '../../../components/CrossroadsKnowledge.astro';
+import ContentLayout from '../../../layouts/ContentLayout.astro';
+import { divineThemeStyle, getDivineTheme } from '../../../lib/divine-theme';
+import {
+    getContentRecords,
+    getFieldBySuffix,
+    getPublication,
+    getRecord,
+    getRecordLinkLabel,
+    getRecordName,
+    getReferencePage,
+    getRelationships,
+    isReaderFacingRecord,
+    recordHref,
+    recordRouteSlug,
+    recordTypeLabel,
+    slugify,
+    type PublicationRelationship,
+    type PublicationRecord,
+} from '../../../lib/publication';
+import {
+    capitalizeFirst,
+    collectReferences,
+    resolveRecordReference,
+    derivedRecordSections,
+    factChips,
+    isCompactRecordField,
+    fieldSuffix,
+    readableRules,
+    recordSummary,
+    readerFieldLabel,
+    isObject,
+    summarizeValue,
+    visibleRecordFields,
+} from '../../../lib/presentation';
+import { getRecordSubjectArt } from '../../../lib/subject-art';
+import { recordMetadataDescription } from '../../../lib/seo-copy';
+import { recordRating } from '../../../lib/presentation-record-rating';
+import { boonPoolReferenceGroups } from '../../../lib/presentation-record-family';
+import { recordNavigation } from '../../../lib/presentation-record-navigation';
+
+type Props = {
+    record: PublicationRecord;
+    hasCollidingName: boolean;
+};
+
+export function getStaticPaths() {
+    const records = getContentRecords().filter(
+        (record) => record.public?.presentation === 'detail' && recordHref(record).startsWith('/knowledge/records/')
+    );
+    const nameCounts = new Map<string, number>();
+    for (const record of records) {
+        if (!getReferencePage(record)) {
+            throw new Error(`Detail record has no reader-facing parent collection: ${record.key}`);
+        }
+        const recordName = getRecordName(record);
+        nameCounts.set(recordName, (nameCounts.get(recordName) ?? 0) + 1);
+    }
+    return records.map((record) => ({
+        params: { slug: recordRouteSlug(record) },
+        props: {
+            record,
+            hasCollidingName: (nameCounts.get(getRecordName(record)) ?? 0) > 1,
+        },
+    }));
+}
+
+const { record, hasCollidingName } = Astro.props;
+const publication = getPublication();
+const name = getRecordName(record);
+const subjectArt = getRecordSubjectArt(record);
+const isCharacterArtwork =
+    subjectArt.kind === 'character' ||
+    (subjectArt.format === 'raster' && subjectArt.source.startsWith('/art/characters/'));
+const collectionPage = getReferencePage(record);
+const collectionHref = collectionPage ? `/knowledge/${collectionPage.id.split('/')[1]}/` : '/knowledge/';
+const returnLabel =
+    collectionHref === '/knowledge/regions/'
+        ? 'regions'
+        : collectionPage
+          ? collectionPage.title.toLowerCase()
+          : 'knowledge';
+const rawSummary = recordSummary(record);
+if (!rawSummary) {
+    throw new Error(`Detail record has no authored public summary: ${record.key}`);
+}
+const pluralize = (count: number, singular: string, plural = `${singular}s`): string =>
+    `${count} ${count === 1 ? singular : plural}`;
+const formatNaturalList = (items: string[]): string => {
+    if (items.length <= 1) {
+        return items[0] ?? '';
+    }
+    if (items.length === 2) {
+        return `${items[0]} and ${items[1]}`;
+    }
+    return `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
+};
+const deriveResourceOrFishSummary = (target: PublicationRecord, fallback: string): string => {
+    if (
+        target.recordType === 'mechanics/fish' &&
+        /^Where to catch .+, how rare it is, and how many Bones it sells for\.$/u.test(fallback)
+    ) {
+        const catchLocation = getFieldBySuffix(target, 'catch-location');
+        const sale = getFieldBySuffix(target, 'sale');
+        const rarity =
+            isObject(catchLocation) && typeof catchLocation.rarity === 'string'
+                ? capitalizeFirst(catchLocation.rarity)
+                : '';
+        const regionRef = isObject(catchLocation) ? collectReferences(catchLocation.region ?? null, 2)[0] : undefined;
+        const regionRecord = regionRef ? getRecord(`${regionRef.recordType}:${regionRef.id}`) : undefined;
+        const regionName = regionRecord && isReaderFacingRecord(regionRecord) ? getRecordName(regionRecord) : '';
+        const saleAmount = isObject(sale) && typeof sale.amount === 'number' ? sale.amount : undefined;
+        const currencyRef = isObject(sale) ? collectReferences(sale.currency ?? null, 2)[0] : undefined;
+        const currencyRecord = currencyRef ? getRecord(`${currencyRef.recordType}:${currencyRef.id}`) : undefined;
+        const currencyName =
+            currencyRecord && isReaderFacingRecord(currencyRecord) ? getRecordName(currencyRecord) : 'Bones';
+        const lead = rarity ? `${rarity} fish` : 'Fish';
+        const place = regionName ? ` caught in ${regionName}` : ' caught with the Rod of Fishing';
+        const value =
+            saleAmount !== undefined
+                ? `, worth ${saleAmount} ${currencyName} at the Wretched Broker`
+                : ', sold at the Wretched Broker';
+        return `${lead}${place}${value}.`;
+    }
+    if (
+        target.recordType !== 'mechanics/resource' ||
+        !/^Where to obtain .+, what consumes it, and which permanent upgrade should receive it first\.$/u.test(fallback)
+    ) {
+        return fallback;
+    }
+    const resolveUnique = (fieldValue: unknown): PublicationRecord[] => {
+        if (fieldValue === undefined || fieldValue === null) {
+            return [];
+        }
+        const resolved = new Map<string, PublicationRecord>();
+        for (const reference of collectReferences(fieldValue as Parameters<typeof collectReferences>[0], 250)) {
+            const candidate = getRecord(`${reference.recordType}:${reference.id}`);
+            if (candidate && isReaderFacingRecord(candidate)) {
+                resolved.set(candidate.key, candidate);
+            }
+        }
+        return [...resolved.values()];
+    };
+    const acq = resolveUnique(getFieldBySuffix(target, 'acquisition-locations'));
+    const uses = resolveUnique(getFieldBySuffix(target, 'uses')).filter(
+        (candidate) => candidate.recordType !== 'mechanics/fish'
+    );
+    const regions = acq.filter((candidate) => candidate.recordType === 'world-progression/region').map(getRecordName);
+    const cultivations = acq.filter((candidate) => candidate.recordType === 'mechanics/cultivation');
+    const hasRunReward = acq.some((candidate) => candidate.recordType === 'mechanics/run-reward');
+    const hasMarketAcq = acq.some((candidate) => candidate.recordType === 'mechanics/market-offer');
+    const hasFishSale = acq.some((candidate) => candidate.recordType === 'mechanics/fish');
+
+    const sourceParts: string[] = [];
+    if (hasRunReward) {
+        sourceParts.push('chamber reward doors');
+    }
+    if (regions.length > 0 && regions.length <= 3) {
+        sourceParts.push(...regions);
+    } else if (regions.length > 3) {
+        sourceParts.push(`${regions.length} regions`);
+    }
+    if (cultivations.length > 0) {
+        const seedNames = cultivations
+            .map((candidate) => getRecordName(candidate).replace(/\s+cultivation$/iu, ''))
+            .filter((seedName) => seedName !== 'Mystery Seeds');
+        if (seedNames.length > 0) {
+            sourceParts.push(`growing ${formatNaturalList(seedNames)} in Crossroads soil plots`);
+        } else {
+            sourceParts.push('Crossroads soil plots');
+        }
+    }
+    if (hasFishSale) {
+        sourceParts.push('selling fish');
+    }
+    if (hasMarketAcq) {
+        sourceParts.push('the Wretched Broker');
+    }
+    const sourcePhrase = sourceParts.length > 0 ? `Obtained from ${formatNaturalList(sourceParts)}` : '';
+
+    const byType = new Map<string, PublicationRecord[]>();
+    for (const use of uses) {
+        const list = byType.get(use.recordType) ?? [];
+        list.push(use);
+        byType.set(use.recordType, list);
+    }
+    const useParts: string[] = [];
+    const incantations = byType.get('mechanics/incantation') ?? [];
+    const weapons = byType.get('mechanics/weapon') ?? [];
+    const aspects = byType.get('mechanics/weapon-aspect') ?? [];
+    const arcana = byType.get('mechanics/arcana-card') ?? [];
+    const grasp = byType.get('mechanics/grasp-progression') ?? [];
+    const familiars = byType.get('mechanics/familiar') ?? [];
+    const tools = byType.get('mechanics/gathering-tool') ?? [];
+    const gardens = byType.get('mechanics/cultivation') ?? [];
+    const marketUses = byType.get('mechanics/market-offer') ?? [];
+
+    if (incantations.length === 1 && uses.length === 1) {
+        useParts.push(`the ${getRecordName(incantations[0])} incantation`);
+    } else if (incantations.length > 0) {
+        useParts.push(pluralize(incantations.length, 'incantation'));
+    }
+    if (weapons.length > 0) {
+        useParts.push(pluralize(weapons.length, 'weapon unlock'));
+    }
+    if (aspects.length > 0) {
+        useParts.push(pluralize(aspects.length, 'weapon aspect'));
+    }
+    if (arcana.length > 0) {
+        useParts.push(pluralize(arcana.length, 'Arcana Card'));
+    }
+    if (grasp.length > 0) {
+        useParts.push('Grasp upgrades');
+    }
+    if (familiars.length > 0) {
+        useParts.push(pluralize(familiars.length, 'Familiar upgrade'));
+    }
+    if (tools.length > 0) {
+        useParts.push(pluralize(tools.length, 'gathering tool'));
+    }
+    if (gardens.length > 0) {
+        useParts.push('Crossroads garden planting');
+    }
+    if (marketUses.length > 0) {
+        useParts.push('Wretched Broker exchanges');
+    }
+    const usePhrase = useParts.length > 0 ? `used for ${formatNaturalList(useParts)}` : '';
+
+    if (sourcePhrase && usePhrase) {
+        return `${sourcePhrase}, and ${usePhrase}.`;
+    }
+    if (sourcePhrase) {
+        return `${sourcePhrase}.`;
+    }
+    if (usePhrase) {
+        return `${capitalizeFirst(usePhrase)}.`;
+    }
+    return 'Crafting and progression resource in Hades II.';
+};
+const summary = deriveResourceOrFishSummary(record, rawSummary);
+const metadataName = record.public?.slug.endsWith('-repeatable') ? `${name} (repeatable)` : name;
+const collectionSlug = collectionPage?.id.split('/')[1];
+if (!collectionSlug) throw new Error(`Detail record has no metadata collection: ${record.key}`);
+const headingSuffix = (() => {
+    if (!hasCollidingName) {
+        return '';
+    }
+    if (record.public?.slug.endsWith('-repeatable')) {
+        return ' (repeatable)';
+    }
+    if (record.recordType === 'world-progression/relationship') {
+        return ' · Relationship';
+    }
+    if (record.recordType === 'world-progression/achievement') {
+        return ' · Achievement';
+    }
+    if (record.recordType === 'world-progression/region') {
+        return ' · Region';
+    }
+    if (
+        ![
+            'mechanics/god',
+            'world-progression/encounter-friend',
+            'world-progression/enemy',
+            'world-progression/prophecy',
+            'mechanics/incantation',
+        ].includes(record.recordType)
+    ) {
+        return ` · ${recordTypeLabel(record.recordType)}`;
+    }
+    return '';
+})();
+const heroSubjectArt =
+    headingSuffix && subjectArt.format === 'raster' && record.recordType !== 'world-progression/enemy'
+        ? {
+              ...subjectArt,
+              id: `${subjectArt.id}-${record.public?.slug.endsWith('-repeatable') ? 'repeatable' : collectionSlug}`,
+          }
+        : subjectArt;
+const metadataSummary = recordMetadataDescription(metadataName, collectionSlug, record.recordType, summary);
+const relationships = getRelationships(record.key);
+const fieldOrder = [
+    'name-description',
+    'description',
+    'behavior',
+    'base-effect',
+    'effect',
+    'effects',
+    'objectives',
+    'availability',
+    'appearance',
+    'unlock-requirements',
+    'requirements',
+    'prerequisites',
+    'acquisition',
+    'acquisition-locations',
+    'costs',
+    'unlock-costs',
+    'rank-costs-effects',
+    'rank-effects',
+    'starting-capacity',
+    'upgrade-series',
+    'level-scaling',
+    'rarity-scaling',
+    'rewards',
+    'sale',
+];
+const readerFields = visibleRecordFields(record, summary);
+const giverField =
+    record.recordType === 'mechanics/boon' ? readerFields.find((field) => fieldSuffix(field.id) === 'god') : undefined;
+const givers = giverField ? collectReferences(giverField.value) : [];
+const giverChips = givers.map((reference) => {
+    const record = resolveRecordReference(reference);
+    return { record, theme: getDivineTheme(record) };
+});
+const aspectRankEffects =
+    record.recordType === 'mechanics/weapon-aspect'
+        ? readerFields.find((field) => fieldSuffix(field.id) === 'rank-effects')?.value
+        : undefined;
+const elements = getFieldBySuffix(record, 'elements');
+const elementLabels = Array.isArray(elements)
+    ? elements.filter((element): element is string => typeof element === 'string')
+    : [];
+const visibleFields = readerFields
+    .filter(
+        (field) =>
+            field.id !== giverField?.id &&
+            (record.recordType !== 'mechanics/weapon-aspect' || fieldSuffix(field.id) !== 'rank-effects') &&
+            // Elements already show as head chips.
+            (fieldSuffix(field.id) !== 'elements' || elementLabels.length === 0)
+    )
+    .sort((a, b) => {
+        const aOrder = fieldOrder.indexOf(fieldSuffix(a.id));
+        const bOrder = fieldOrder.indexOf(fieldSuffix(b.id));
+        return (aOrder < 0 ? 999 : aOrder) - (bOrder < 0 ? 999 : bOrder);
+    });
+const derivedSections = derivedRecordSections(record)
+    .map((section) => ({
+        ...section,
+        paragraphs: section.paragraphs.filter((paragraph) => paragraph !== summary),
+    }))
+    .filter(
+        (section) =>
+            section.paragraphs.length > 0 ||
+            section.facts.length > 0 ||
+            section.references.length > 0 ||
+            (section.orderedSteps?.length ?? 0) > 0 ||
+            (section.referenceGroups?.length ?? 0) > 0
+    );
+const divineTheme = getDivineTheme(record);
+const isFamiliar = record.recordType === 'mechanics/familiar';
+const isRegion = record.recordType === 'world-progression/region';
+const isCrossroads = record.key === 'world-progression/region:Home';
+const fieldHeading = (id: string) =>
+    isFamiliar && fieldSuffix(id) === 'unlock-requirements' ? `How to recruit ${name}` : readerFieldLabel(id);
+const compactFields = visibleFields.filter(
+    (field) =>
+        fieldSuffix(field.id) !== 'weapon-affinity' && isCompactRecordField(field.id, field.value, aspectRankEffects)
+);
+// Summaries name the three roles in order, separated by commas: "Adds Dodge chance and move speed, retaliates…".
+const familiarBenefits = isFamiliar
+    ? summary
+          .replace(/\.$/u, '')
+          .split(/,\s+(?:and\s+)?/u)
+          .map((benefit) => capitalizeFirst(benefit.trim()))
+          .filter(Boolean)
+          .slice(0, 3)
+    : [];
+// One or two pairs read as an unfinished ledger, so short facts join the head chips and sentences open the details.
+const hasFacts = compactFields.length + familiarBenefits.length >= 3;
+const headFacts = hasFacts
+    ? []
+    : compactFields.map((field) => ({ field, chips: factChips(field.id, fieldHeading(field.id), field.value) }));
+const headFactChips = headFacts.flatMap(({ chips }) => chips ?? []);
+const leadFields = headFacts.filter(({ chips }) => !chips).map(({ field }) => field);
+const compactFieldIds = new Set(compactFields.map((field) => field.id));
+const remainingFields = visibleFields.filter((field) => !compactFieldIds.has(field.id));
+/*
+ * A value longer than a half-width cell holds on one line spans both columns, and so does a short pair left without a
+ * partner, so no hairline stops halfway.
+ */
+const factLedger = hasFacts
+    ? [
+          ...familiarBenefits.map((benefit, index) => ({
+              kind: 'role' as const,
+              label: ['Passive', 'Combat', 'Gathering'][index],
+              text: benefit,
+              wide: benefit.length > 20,
+          })),
+          ...compactFields.map((field) => {
+              const text = summarizeValue(field.value) || readableRules(field.value).join(' ');
+              return { kind: 'field' as const, field, label: fieldHeading(field.id), text, wide: text.length > 20 };
+          }),
+      ]
+    : [];
+let unpairedFact: (typeof factLedger)[number] | undefined;
+for (const fact of factLedger) {
+    if (fact.wide) {
+        if (unpairedFact) unpairedFact.wide = true;
+        unpairedFact = undefined;
+    } else {
+        unpairedFact = unpairedFact ? undefined : fact;
+    }
+}
+if (unpairedFact) unpairedFact.wide = true;
+
+const linked = (items: PublicationRelationship[]) =>
+    [
+        ...items
+            .reduce((grouped, relationship) => {
+                const target = getRecord(relationship.targetKey);
+                if (!target || !isReaderFacingRecord(target)) return grouped;
+                grouped.set(target.key, target);
+                return grouped;
+            }, new Map<string, PublicationRecord>())
+            .values(),
+    ].sort((a, b) => getRecordLinkLabel(a).localeCompare(getRecordLinkLabel(b)));
+const fieldReferenceKeys = new Set(
+    visibleFields.flatMap((field) =>
+        collectReferences(field.value, 200).map((reference) => `${reference.recordType}:${reference.id}`)
+    )
+);
+const dependencies = linked(relationships.forward).filter((target) => !fieldReferenceKeys.has(target.key));
+const dependencyKeys = new Set(dependencies.map((target) => target.key));
+const usedBy = linked(relationships.reverse).filter(
+    (target) => !dependencyKeys.has(target.key) && !fieldReferenceKeys.has(target.key)
+);
+const hasRelationships = dependencies.length > 0 || usedBy.length > 0;
+const hasDossier = leadFields.length > 0 || remainingFields.length > 0 || derivedSections.length > 0;
+const hasRecordDepth = hasDossier || hasRelationships;
+const hasDenseRelationships = dependencies.length > 8 || usedBy.length > 8;
+const dependencyPreviewLimit = hasDenseRelationships ? 8 : 14;
+const usedByPreviewLimit = hasDenseRelationships ? 8 : 18;
+const rating = recordRating(record);
+const god =
+    record.recordType === 'mechanics/god'
+        ? record
+        : givers.length > 0
+          ? getRecord(`${givers[0].recordType}:${givers[0].id}`)
+          : undefined;
+const godArt = god ? getRecordSubjectArt(god) : undefined;
+const navigation = recordNavigation(record, god);
+const eyebrowParent = record.recordType === 'mechanics/god' ? collectionPage?.title : navigation.parent;
+const eyebrowHref = record.recordType === 'mechanics/god' ? collectionHref : navigation.groupHref;
+const kind = getFieldBySuffix<string>(record, 'kind');
+const effects = getFieldBySuffix(record, 'effects');
+const slot =
+    isObject(effects) && typeof effects.Slot === 'string'
+        ? ({ Melee: 'Attack', Secondary: 'Special', Ranged: 'Cast', Rush: 'Sprint', Mana: 'Magick' }[effects.Slot] ??
+          '')
+        : '';
+const boonGroup = god
+    ? boonPoolReferenceGroups(collectReferences(getFieldBySuffix(god, 'boons') ?? null, 250)).find((group) =>
+          group.references.some((reference) => `${reference.recordType}:${reference.id}` === record.key)
+      )
+    : undefined;
+const kindLabel =
+    record.recordType === 'mechanics/boon' && kind
+        ? ({
+              normal: slot ? 'Core Boon' : (boonGroup?.heading ?? 'Other Boons'),
+              duo: 'Duo Boon',
+              legendary: 'Legendary Boon',
+              infusion: 'Infusion Boon',
+          }[kind] ?? kind)
+        : undefined;
+const godBoons =
+    record.recordType === 'mechanics/god' ? collectReferences(getFieldBySuffix(record, 'boons') ?? null, 100) : [];
+const hasReading = hasFacts || isCrossroads || rating || hasRecordDepth;
+const contents = [
+    ...(hasFacts ? [{ id: 'record-facts', label: 'At a glance' }] : []),
+    ...(isCrossroads
+        ? [
+              { id: 'crossroads-return-title', label: 'Use the circuit your return has opened' },
+              { id: 'crossroads-services-title', label: 'Know what each stop is for' },
+          ]
+        : []),
+    ...(rating ? [{ id: 'record-rating', label: `Why it is rated ${rating.rating}` }] : []),
+    ...leadFields.map((field) => ({
+        id: `record-field-${fieldSuffix(field.id)}`,
+        label: fieldHeading(field.id),
+    })),
+    ...derivedSections.map((section, index) => ({
+        id: `record-section-${index + 1}-${slugify(section.heading)}`,
+        label: section.heading,
+    })),
+    ...remainingFields.map((field) => ({
+        id: `record-field-${fieldSuffix(field.id)}`,
+        label: fieldHeading(field.id),
+    })),
+    ...(hasRelationships ? [{ id: 'relationships-title', label: `Related to ${name}` }] : []),
+];
+---
+
+<ContentLayout
+    title={`${metadataName} · ${recordTypeLabel(record.recordType)}`}
+    description={metadataSummary}
+    steamBuildId={publication.source.steamBuildId}
+    accent={divineTheme?.accent}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'Knowledge', href: '/knowledge/' },
+        ...(collectionPage ? [{ name: collectionPage.title, href: collectionHref }] : []),
+        { name, href: recordHref(record) },
+    ]}
+    surface={`record record-${collectionPage?.id.split('/')[1] ?? 'knowledge'}`}>
+    <div
+        class:list={['record-page-frame', divineTheme && 'record-page-frame--divine']}
+        style={divineTheme ? divineThemeStyle(divineTheme) : undefined}
+        data-divine-domain={divineTheme?.slug}>
+        <header class:list={['record-hero', 'pagehead', 'with-plate', isRegion && 'record-hero--region']}>
+            <nav class='record-return' aria-label='Back to collection'>
+                <BackLink href={collectionHref} label={`Back to ${returnLabel}`} />
+            </nav>
+            <div class='plate icon'>
+                {
+                    record.recordType === 'mechanics/god' && divineTheme ? (
+                        <div class='record-god-symbol' aria-hidden='true'>
+                            <DivineSignature theme={divineTheme} compact />
+                        </div>
+                    ) : (
+                        <SubjectArtwork
+                            subject={heroSubjectArt}
+                            size={isCharacterArtwork ? 'portrait' : 'hero'}
+                            sizes='6rem'
+                            class='subject-art--hero'
+                        />
+                    )
+                }
+            </div>
+            {
+                godArt && (
+                    <div class='backdrop backdrop-figure record-backdrop' data-parallax='14' aria-hidden='true'>
+                        <SubjectArtwork
+                            subject={godArt}
+                            size={record.recordType === 'mechanics/god' ? 'hero' : 'stage'}
+                            feather
+                            class='record-conversation'
+                        />
+                    </div>
+                )
+            }
+            <div class='record-title-block'>
+                <p class='eyebrow'>
+                    {recordTypeLabel(record.recordType)}
+                    {
+                        eyebrowParent && (
+                            <>
+                                <>
+                                    <span class='sep'>·</span>
+                                    <a href={eyebrowHref}>{eyebrowParent}</a>
+                                </>
+                            </>
+                        )
+                    }
+                </p>
+                <h1>
+                    {name}
+                    {headingSuffix && <span class='record-heading-context'>{headingSuffix}</span>}
+                </h1>
+                <p>{summary}</p>
+                {
+                    givers.length > 0 && (
+                        <dl class='record-givers'>
+                            <dt>Given by</dt>
+                            <dd>
+                                {giverChips.map(({ record: giver, theme }) => (
+                                    <a
+                                        href={recordHref(giver)}
+                                        class='chip record-giver-chip'
+                                        style={theme ? divineThemeStyle(theme) : undefined}>
+                                        <span class='dot' aria-hidden='true' />
+                                        {getRecordLinkLabel(giver)}
+                                    </a>
+                                ))}
+                            </dd>
+                        </dl>
+                    )
+                }
+                {
+                    (kindLabel ||
+                        slot ||
+                        elementLabels.length > 0 ||
+                        godBoons.length > 0 ||
+                        headFactChips.length > 0 ||
+                        rating) && (
+                        <div class='meta'>
+                            {kindLabel && <span class='chip'>{kindLabel}</span>}
+                            {slot && (
+                                <span class='chip'>
+                                    <b>{slot}</b> slot
+                                </span>
+                            )}
+                            {elementLabels.map((element) => (
+                                <span class='chip record-element-chip' data-element={element.toLowerCase()}>
+                                    <span class='element-dot' aria-hidden='true' />
+                                    {element} element
+                                </span>
+                            ))}
+                            {godBoons.length > 0 && (
+                                <span class='chip record-pool-chip'>
+                                    <span class='needs record-pool-count'>
+                                        <button type='button' class='needs-trigger' aria-describedby='record-pool-peek'>
+                                            <b>{godBoons.length}</b> Boons
+                                        </button>
+                                        <span class='peek' id='record-pool-peek' role='tooltip'>
+                                            {godBoons.map((boon) => (
+                                                <span class='peek-item'>
+                                                    <SubjectArtwork
+                                                        subject={getRecordSubjectArt(resolveRecordReference(boon))}
+                                                        size='inline'
+                                                    />
+                                                    <span>{getRecordLinkLabel(resolveRecordReference(boon))}</span>
+                                                </span>
+                                            ))}
+                                        </span>
+                                    </span>
+                                </span>
+                            )}
+                            {headFactChips.map((chip) => {
+                                if (!chip.reference) {
+                                    return (
+                                        <span class='chip record-fact-chip'>
+                                            {chip.label} <b>{chip.value}</b>
+                                        </span>
+                                    );
+                                }
+                                const target = resolveRecordReference(chip.reference);
+                                const theme = getDivineTheme(target);
+                                return (
+                                    <a
+                                        href={recordHref(target)}
+                                        class='chip record-fact-chip'
+                                        style={theme ? divineThemeStyle(theme) : undefined}>
+                                        {theme ? (
+                                            <span class='dot' aria-hidden='true' />
+                                        ) : (
+                                            <SubjectArtwork subject={getRecordSubjectArt(target)} size='inline' />
+                                        )}
+                                        {chip.label} <b>{getRecordLinkLabel(target)}</b>
+                                    </a>
+                                );
+                            })}
+                            {rating && (
+                                <span class='chip'>
+                                    <RatingMark rating={rating.rating} size='sm' />
+                                    {record.recordType === 'mechanics/boon' ? 'General value' : 'Rating'}
+                                </span>
+                            )}
+                        </div>
+                    )
+                }
+            </div>
+            {isRegion && <RegionMap region={name} />}
+        </header>
+
+        <div class:list={['layout', 'record-layout', !hasReading && 'record-layout--navigation-only']}>
+            {
+                hasReading && (
+                    <div class='record-reading'>
+                        {hasFacts && (
+                            <section
+                                id='record-facts'
+                                class='sec record-facts-section'
+                                aria-label={`${name} essential facts`}>
+                                <div class='sec-head'>
+                                    <h2>At a glance</h2>
+                                </div>
+                                <div class='record-facts'>
+                                    {factLedger.map((fact) =>
+                                        fact.kind === 'role' ? (
+                                            <div class:list={['record-fact', fact.wide && 'record-fact--wide']}>
+                                                <h3>{fact.label}</h3>
+                                                <p>{fact.text}</p>
+                                            </div>
+                                        ) : (
+                                            <RecordField
+                                                field={fact.field}
+                                                effectValue={aspectRankEffects}
+                                                variant='fact'
+                                                heading={fact.label}
+                                                class={fact.wide ? 'record-fact record-fact--wide' : 'record-fact'}
+                                            />
+                                        )
+                                    )}
+                                </div>
+                                {hasRecordDepth && (
+                                    <div class='record-quick-facts'>
+                                        <a class='record-depth-link link small' href='#record-depth'>
+                                            {isFamiliar
+                                                ? 'See abilities, upgrades, and relationships'
+                                                : 'See full details and relationships'}
+                                            <i class='ph ph-arrow-down' aria-hidden='true' />
+                                        </a>
+                                    </div>
+                                )}
+                            </section>
+                        )}
+
+                        {isCrossroads && <CrossroadsKnowledge />}
+
+                        {rating && (
+                            <section id='record-rating' class='sec record-rating'>
+                                <div class='sec-head'>
+                                    <h2>Why it is rated {rating.rating}</h2>
+                                </div>
+                                <div class='rating-panel'>
+                                    <RatingMark rating={rating.rating} size='xl' />
+                                    <div>
+                                        {rating.reason && <p>{rating.reason}</p>}
+                                        <dl>
+                                            {rating.recommendation && (
+                                                <div>
+                                                    <dt>Use it when</dt>
+                                                    <dd>{rating.recommendation}</dd>
+                                                </div>
+                                            )}
+                                            {rating.limitation && (
+                                                <div>
+                                                    <dt>Limit</dt>
+                                                    <dd>{rating.limitation}</dd>
+                                                </div>
+                                            )}
+                                            {rating.fallback && (
+                                                <div>
+                                                    <dt>If it is absent</dt>
+                                                    <dd>{rating.fallback}</dd>
+                                                </div>
+                                            )}
+                                            {rating.switchCondition && (
+                                                <div>
+                                                    <dt>When to replace it</dt>
+                                                    <dd>{rating.switchCondition}</dd>
+                                                </div>
+                                            )}
+                                        </dl>
+                                    </div>
+                                </div>
+                            </section>
+                        )}
+
+                        {hasRecordDepth && (
+                            <div
+                                id='record-depth'
+                                class:list={['record-depth', hasDenseRelationships && 'record-layout-relations-dense']}>
+                                {hasDossier ? (
+                                    <article class='record-dossier' aria-label={`${name} details`}>
+                                        {leadFields.map((field) => (
+                                            <RecordField
+                                                field={field}
+                                                effectValue={aspectRankEffects}
+                                                heading={fieldHeading(field.id)}
+                                            />
+                                        ))}
+                                        <ReaderSections sections={derivedSections} />
+                                        {remainingFields.map((field) => (
+                                            <RecordField
+                                                field={field}
+                                                effectValue={aspectRankEffects}
+                                                heading={fieldHeading(field.id)}
+                                            />
+                                        ))}
+                                    </article>
+                                ) : null}
+                                {hasRelationships && (
+                                    <section class='relationship-rail sec' aria-labelledby='relationships-title'>
+                                        <header class='sec-head'>
+                                            <h2 id='relationships-title'>Related to {name}</h2>
+                                        </header>
+                                        {dependencies.length > 0 && (
+                                            <RelationshipGroup
+                                                title='Direct relationships'
+                                                records={dependencies}
+                                                previewLimit={dependencyPreviewLimit}
+                                                moreNoun='connections'
+                                                hideLabel='Hide additional connections'
+                                            />
+                                        )}
+                                        {usedBy.length > 0 && (
+                                            <RelationshipGroup
+                                                title='Used in'
+                                                records={usedBy}
+                                                previewLimit={usedByPreviewLimit}
+                                                moreNoun='uses'
+                                                hideLabel='Hide additional uses'
+                                            />
+                                        )}
+                                    </section>
+                                )}
+                            </div>
+                        )}
+                    </div>
+                )
+            }
+            <aside class='rail record-rail' aria-label={`${name} navigation`}>
+                {
+                    god && god.key !== record.key && (
+                        <a class='rail-card record-god-card' href={recordHref(god)}>
+                            <SubjectArtwork subject={getRecordSubjectArt(god)} size='portrait' class='portrait' />
+                            <span>
+                                <>
+                                    <strong>{getRecordName(god)}</strong>
+                                    <span>{recordTypeLabel(god.recordType)}</span>
+                                </>
+                            </span>
+                        </a>
+                    )
+                }
+                {
+                    contents.length > 0 && (
+                        <nav class='rail-block' aria-labelledby='record-contents-title'>
+                            <h2 id='record-contents-title' class='rail-title'>
+                                On this page
+                            </h2>
+                            <ul class='rail-toc'>
+                                {contents.map((item) => (
+                                    <li>
+                                        <a href={`#${item.id}`}>{item.label}</a>
+                                    </li>
+                                ))}
+                            </ul>
+                        </nav>
+                    )
+                }
+                {
+                    navigation.siblings.length > 0 && (
+                        <section class='rail-block'>
+                            <h2 class='rail-title'>{navigation.siblingTitle}</h2>
+                            <ul class='rail-list ledger relationship-ledger'>
+                                {navigation.siblings.map((sibling) => (
+                                    <li>
+                                        <RelationshipRecordLink record={sibling.record} detail={sibling.detail} />
+                                    </li>
+                                ))}
+                            </ul>
+                            {navigation.hasMore && (
+                                <a class='record-group-link link small' href={navigation.groupHref}>
+                                    View the whole group
+                                </a>
+                            )}
+                        </section>
+                    )
+                }
+            </aside>
+        </div>
+    </div>
+    <script>
+        import { startRelationshipDisclosures } from '../../../scripts/relationship-disclosure-runtime';
+        startRelationshipDisclosures();
+    </script>
+</ContentLayout>

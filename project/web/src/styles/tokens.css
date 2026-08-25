@@ -1,0 +1,194 @@
+/*
+ * Design tokens for the moonlit ledger. tokens.css is the single owner of every custom property declared
+ * here. Components may set --accent and --wash on their own elements, nothing else redefines these at the root.
+ */
+:root {
+    color-scheme: dark;
+    font-synthesis: none;
+
+    /* Surfaces */
+    --ink-0: #0b1314;
+    --ink-1: #080f10;
+    --ink-2: #13201f;
+    --ink-3: #1b2b27;
+    --ink-4: #253a33;
+
+    /* Bronze hairlines */
+    --line: rgb(199 166 108 / 0.16);
+    --line-2: rgb(199 166 108 / 0.26);
+    --line-3: rgb(199 166 108 / 0.42);
+
+    /* Text */
+    --bone: #eee9da;
+    --bone-2: #b9c0b3;
+    --bone-3: #839087;
+
+    /* Colour roles */
+    --moon: #d4d7ee;
+    --violet: #9283b9;
+    --witch: #9bd8af;
+    --witch-2: #2c5a46;
+    --witch-3: #163327;
+    --brass: #d2b06c;
+    --brass-2: #8a7140;
+    --brass-3: #3e3119;
+    --brass-hi: #edd497;
+    --brass-glow: rgb(210 176 108 / 0.22);
+    --witch-glow: rgb(155 216 175 / 0.24);
+    --moon-glow: rgb(212 215 238 / 0.18);
+    --parchment: #e9ddc4;
+    --parchment-2: #dccfb0;
+    --parchment-3: #c9b991;
+    --parch-ink: #2a2118;
+    --parch-ink-2: #5a4d3d;
+
+    /* Gilded obsidian plaques, bevels, and hairlines */
+    --surface-plaque: linear-gradient(168deg, rgb(22 37 36 / 0.88), rgb(11 20 20 / 0.94));
+    --surface-plaque-elevated: linear-gradient(165deg, rgb(28 46 44 / 0.94), rgb(12 21 21 / 0.98));
+    --surface-plaque-brass: linear-gradient(
+        155deg,
+        rgb(210 176 108 / 0.09),
+        rgb(19 32 31 / 0.78) 42%,
+        rgb(11 20 20 / 0.92)
+    );
+    --bevel-top: inset 0 1px 0 rgb(237 212 151 / 0.15);
+    --bevel-card:
+        inset 0 1px 0 rgb(237 212 151 / 0.14), inset 0 0 0 1px rgb(199 166 108 / 0.08),
+        0 0.75rem 1.75rem rgb(0 0 0 / 0.34);
+    --bevel-card-hover:
+        inset 0 1px 0 rgb(237 212 151 / 0.26), inset 0 0 0 1px rgb(155 216 175 / 0.16), 0 1rem 2.25rem rgb(0 0 0 / 0.44);
+    --rule-gilded: linear-gradient(90deg, var(--brass-2) 0%, var(--line-3) 28%, var(--line) 75%, transparent 100%);
+
+    /* Rarity, elemental, and tier accents */
+    --rarity-common: #ddd8ca;
+    --rarity-rare: #78c0ff;
+    --rarity-epic: #c299ff;
+    --rarity-heroic: #ff7a8a;
+    --rarity-duo: #9bd8af;
+    --rarity-legendary: #f5c258;
+    --elem-air: #9de2ff;
+    --elem-earth: #96d68f;
+    --elem-fire: #ff9a6b;
+    --elem-water: #6ec8ff;
+    --elem-aether: #d4a8ff;
+    --tier-s: #f0c973;
+    --tier-a: #9bd8af;
+    --tier-b: #b9c9ef;
+    --tier-c: #a59d8e;
+
+    /* God colour and page wash. Set both on an element to recolour it. */
+    --accent: var(--moon);
+    --wash: var(--witch);
+
+    /* Type */
+    --f-display: 'Alegreya Variable', 'Iowan Old Style', Georgia, serif;
+    --f-text: 'Source Sans 3 Variable', 'Segoe UI', system-ui, sans-serif;
+
+    /* Frame */
+    --spine-w: 15.5rem;
+    --rail-w: 15.5rem;
+    --gutter: 3rem;
+    --page-max: 76rem;
+    --measure: 66ch;
+    --radius: 0.4rem;
+    --radius-s: 0.25rem;
+
+    /* Interaction */
+    --hover: rgb(155 216 175 / 0.07);
+    --hover-strong: rgb(155 216 175 / 0.12);
+    --hover-x: 0.85rem;
+    --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+    --shadow-lift: 0 1.125rem 2.5rem rgb(0 0 0 / 0.35);
+
+    /* Sticky offsets and scroll progress. The shell runtime measures and updates all three. */
+    --sticky-top: 0px;
+    --toolbar-h: 0px;
+    --below-toolbar: calc(var(--sticky-top) + var(--toolbar-h));
+    --scroll-progress: 0;
+
+    /*
+     * Aliases for page families that have not moved to the tokens above yet.
+     * New work uses the tokens above. Remove an alias once nothing references it.
+     */
+    --ink: var(--ink-0);
+    --ink-deep: var(--ink-1);
+    --paper: var(--bone);
+    --paper-soft: var(--bone-2);
+    --paper-dim: var(--bone-3);
+    --thread: var(--witch);
+    --thread-bright: #d0f4cb;
+    --projection: var(--violet);
+    --ember: var(--brass);
+    --rose: #e5a3ad;
+    --sage: #83b692;
+    --rust: #bb785b;
+    --sky: #91bdd0;
+    --cut: var(--ink-2);
+    --cut-high: var(--ink-3);
+    --rule: var(--line-2);
+    --rule-bright: var(--brass-2);
+    --rule-soft: var(--line);
+    --rule-medium: var(--line-2);
+    --rule-strong: var(--line-3);
+    --link-underline-thickness: 1px;
+    --link-underline-offset: 0.22em;
+    --world: var(--page-max);
+    --reading: 50rem;
+    --edge: var(--gutter);
+    --ease-stage: var(--ease-out);
+    --font-body: var(--f-text);
+    --display: var(--f-display);
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2rem;
+    --space-7: 3rem;
+    --space-8: 4rem;
+    --space-9: 6rem;
+    --space-10: 8rem;
+    --type-body: 1rem;
+    --type-support: 0.9375rem;
+    --type-label: 0.875rem;
+    --type-title: 3.9rem;
+    --type-display: 3.9rem;
+    --type-section: 2.15rem;
+    --type-subsection: 1.25rem;
+    --reading-wide: var(--measure);
+    --reading-compact: 60ch;
+    --control-height: 2.75rem;
+    --control-radius: var(--radius);
+    --control-inset: 0.25rem;
+    --control-inner-radius: var(--radius-s);
+    --panel-cut: 0.9rem;
+    --panel-inset: 0.65rem;
+    --section-space: 3.5rem;
+    --section-space-compact: 2.25rem;
+    --surface-ink: var(--ink-2);
+    --surface-thread: var(--witch-3);
+    --surface-violet: #1c1b26;
+    --surface-ember: rgb(37 27 18 / 0.9);
+    --surface-sky: rgb(14 25 38 / 0.94);
+    --focus-ring: var(--witch);
+    --focus-shadow: 0 0 0 0.22rem rgb(155 216 175 / 0.28);
+    --depth-low: 0 0.9rem 2rem rgb(1 4 10 / 0.25);
+    --depth-medium: 0 1.5rem 3.5rem rgb(1 4 10 / 0.38);
+}
+
+@media (max-width: 1100px) {
+    :root {
+        --gutter: 2rem;
+        --sticky-top: calc(4rem + 1px);
+    }
+}
+
+@media (max-width: 760px) {
+    :root {
+        --gutter: 1.125rem;
+    }
+}
+
+:root[data-shell='topbar'] {
+    --sticky-top: calc(4rem + 1px);
+}

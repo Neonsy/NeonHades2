@@ -1,0 +1,188 @@
+---
+import type { SubjectArt } from '../lib/subject-art';
+import assetMetadata from '../content/public-asset-metadata.json';
+import responsiveAssetMetadata from '../content/responsive-art-metadata.json';
+
+type Size = 'hero' | 'identity' | 'inline' | 'row' | 'stage' | 'portrait';
+
+type Props = {
+    subject: SubjectArt;
+    /**
+     * inline and row are square icons, identity the large square icon inside a plate, portrait a round face crop.
+     * hero and stage show the full illustration. Characters at inline, row, identity, and portrait sizes are always
+     * cropped to the face in a circle, never shown as a tiny full figure.
+     */
+    size?: Size;
+    feather?: boolean;
+    sizes?: string;
+    class?: string;
+};
+
+type RasterMetadata = {
+    width: number;
+    height: number;
+    visibleAlpha?: { x: number; y: number; width: number; height: number };
+};
+type ResponsiveMetadata = {
+    variants: Array<{ source: string; width: number }>;
+};
+
+const { subject, size = 'row', feather = false, sizes, class: className } = Astro.props;
+const prominent = size === 'hero';
+/* Familiar portraits are parchment cards with a whole animal, so they crop to the face like characters do. */
+const figureSubject = subject.kind === 'character' || subject.source.startsWith('/art/familiars/');
+const faceCrop = figureSubject && ['identity', 'inline', 'row', 'portrait'].includes(size);
+const viewBox = subject.kind !== 'character' ? '0 0 160 160' : faceCrop ? '70 6 180 180' : '0 0 320 420';
+const sourcePath = subject.source.split('?')[0];
+const rasterMetadata =
+    subject.format === 'raster'
+        ? ((assetMetadata[sourcePath as keyof typeof assetMetadata] as RasterMetadata | undefined) ??
+          (() => {
+              throw new Error(`Published raster artwork has no intrinsic metadata: ${sourcePath}`);
+          })())
+        : null;
+const overlayMetadata =
+    subject.overlaySource && !faceCrop
+        ? ((assetMetadata[subject.overlaySource as keyof typeof assetMetadata] as RasterMetadata | undefined) ??
+          (() => {
+              throw new Error(`Published raster overlay has no intrinsic metadata: ${subject.overlaySource}`);
+          })())
+        : null;
+const rasterPresentation =
+    subject.format === 'raster' && subject.source.includes('/characters/portraits/')
+        ? 'subject-art--portrait-plate'
+        : subject.format === 'raster' && subject.source.includes('/characters/')
+          ? 'subject-art--character-cutout'
+          : undefined;
+
+/*
+ * Face crop: a square from the top of the visible figure, centred on it, the same rule the prototype generator used
+ * to make its portraits. Illustrations that place the face away from that box carry a focal point.
+ */
+const focalPoints: Readonly<Record<string, readonly [number, number, number]>> = {
+    '/art/characters/conversations/chaos.webp': [0.23, 0.38, 0.42],
+    '/art/characters/conversations/poseidon.webp': [0.3, 0.44, 0.42],
+    '/art/characters/encounters/arachne.webp': [0.375, 0.47, 0.28],
+    '/art/characters/enemies/aetos.webp': [0.3, 0.55, 0.95],
+    '/art/characters/conversations/aphrodite.webp': [0.27, 0.36, 0.32],
+    '/art/characters/conversations/hephaestus.webp': [0.55, 0.4, 0.3],
+    '/art/characters/conversations/hestia.webp': [0.43, 0.44, 0.28],
+    '/art/characters/conversations/zeus.webp': [0.31, 0.43, 0.3],
+    '/art/characters/enemies/goldwrath.webp': [0.46, 0.59, 0.55],
+    '/art/characters/enemies/sandskull.webp': [0.49, 0.51, 0.5],
+    '/art/characters/conversations/apollo.webp': [0.45, 0.24, 0.3],
+    '/art/characters/conversations/ares.webp': [0.5, 0.19, 0.3],
+    '/art/characters/conversations/demeter.webp': [0.52, 0.28, 0.3],
+    '/art/characters/conversations/hera.webp': [0.51, 0.26, 0.32],
+    '/art/characters/conversations/hermes.webp': [0.44, 0.2, 0.38],
+    '/art/familiars/frinos.webp': [0.5, 0.5, 0.55],
+    '/art/familiars/hecuba.webp': [0.6, 0.24, 0.42],
+    '/art/familiars/gale.webp': [0.6, 0.22, 0.42],
+    '/art/familiars/raki.webp': [0.42, 0.36, 0.45],
+    '/art/familiars/toula.webp': [0.66, 0.4, 0.5],
+};
+const crop = (() => {
+    if (!faceCrop || !rasterMetadata) return null;
+    const { width, height } = rasterMetadata;
+    const visible = rasterMetadata.visibleAlpha ?? { x: 0, y: 0, width, height };
+    const focal = focalPoints[sourcePath];
+    const side = focal ? focal[2] * height : Math.min(visible.width, visible.height) * 0.6;
+    const centerX = focal ? focal[0] * width : visible.x + visible.width / 2;
+    const wantedTop = focal ? focal[1] * height - side / 2 : visible.y + visible.height * 0.02;
+    const left = Math.max(0, Math.min(width - side, centerX - side / 2));
+    const top = Math.max(0, Math.min(height - side, wantedTop));
+    const scale = width / side;
+    return {
+        scale,
+        style: `width:${(scale * 100).toFixed(2)}%;left:${((-left / side) * 100).toFixed(2)}%;top:${((-top / side) * 100).toFixed(2)}%`,
+    };
+})();
+
+const responsiveSizes: Record<Size, string> = {
+    hero: '(max-width: 760px) min(calc(100vw - 2.4rem), 24rem), (max-width: 1200px) 45vw, 32rem',
+    identity: '5rem',
+    inline: '1.875rem',
+    row: '3.25rem',
+    stage: '(max-width: 760px) calc(100vw - 2.8rem), (max-width: 1200px) 45vw, 28rem',
+    portrait: '4rem',
+};
+const imageSizes = crop
+    ? `calc(${responsiveSizes[size]} * ${crop.scale.toFixed(2)})`
+    : (sizes ?? responsiveSizes[size]);
+const srcsetFor = (source: string, metadata: RasterMetadata | null): string | undefined => {
+    if (!metadata) return undefined;
+    const responsive = responsiveAssetMetadata[source as keyof typeof responsiveAssetMetadata] as
+        ResponsiveMetadata | undefined;
+    if (!responsive) return undefined;
+    return [...responsive.variants, { source, width: metadata.width }]
+        .map((candidate) => `${candidate.source} ${candidate.width}w`)
+        .join(', ');
+};
+const rasterSrcset = srcsetFor(sourcePath, rasterMetadata);
+const overlaySrcset = subject.overlaySource ? srcsetFor(subject.overlaySource, overlayMetadata) : undefined;
+---
+
+<span
+    class:list={[
+        'subject-art',
+        `subject-art--${subject.kind}`,
+        `subject-art--${size}`,
+        `subject-art--${subject.tone}`,
+        subject.format === 'raster' && 'subject-art--raster',
+        rasterPresentation,
+        faceCrop && 'subject-art--face',
+        rasterPresentation === 'subject-art--character-cutout' &&
+            (size === 'hero' || feather) &&
+            'subject-art--feathered-character',
+        className,
+    ]}
+    data-subject-art={subject.format === 'raster' ? undefined : subject.id}
+    data-subject-art-raster={subject.format === 'raster' ? subject.id : undefined}
+    data-source-width={rasterMetadata?.width}
+    data-source-height={rasterMetadata?.height}
+    data-visible-x={rasterMetadata?.visibleAlpha?.x}
+    data-visible-y={rasterMetadata?.visibleAlpha?.y}
+    data-visible-width={rasterMetadata?.visibleAlpha?.width}
+    data-visible-height={rasterMetadata?.visibleAlpha?.height}
+    aria-hidden='true'>
+    {
+        subject.format === 'raster' ? (
+            <>
+                <img
+                    class='subject-art__raster-core'
+                    src={subject.source}
+                    srcset={rasterSrcset}
+                    sizes={rasterSrcset ? imageSizes : undefined}
+                    alt=''
+                    width={rasterMetadata?.width}
+                    height={rasterMetadata?.height}
+                    style={crop?.style}
+                    loading={prominent ? 'eager' : 'lazy'}
+                    fetchpriority={prominent ? 'high' : 'auto'}
+                    decoding='async'
+                />
+                {subject.overlaySource && !faceCrop && (
+                    <img
+                        class='subject-art__raster-effects'
+                        src={subject.overlaySource}
+                        srcset={overlaySrcset}
+                        sizes={overlaySrcset ? imageSizes : undefined}
+                        alt=''
+                        width={overlayMetadata?.width}
+                        height={overlayMetadata?.height}
+                        loading={prominent ? 'eager' : 'lazy'}
+                        fetchpriority={prominent ? 'high' : 'auto'}
+                        decoding='async'
+                    />
+                )}
+            </>
+        ) : (
+            <svg viewBox={viewBox} focusable='false'>
+                <use href={`${subject.source}#${subject.id}`} />
+                {subject.marks?.map((mark) => (
+                    <use href={`/art/symbols/records.svg#${mark}`} />
+                ))}
+            </svg>
+        )
+    }
+</span>

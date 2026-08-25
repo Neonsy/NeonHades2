@@ -1,0 +1,1499 @@
+/* Full goal sheets within the common spine and contents rail. */
+.build-detail-head .meta {
+    gap: 0.6rem;
+}
+.build-h1-weapon {
+    color: color-mix(in srgb, var(--bone) 78%, var(--bone-2) 22%);
+    font-size: 0.54em;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    vertical-align: 0.06em;
+}
+.build-detail-head h1,
+.build-detail-head .lead {
+    text-shadow: 0 0.125rem 1rem rgb(7 13 15 / 0.85);
+}
+.build-detail-head .chip {
+    gap: 0.6rem;
+    padding: 0.2rem 0.75rem;
+}
+.build-head-note {
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+.build-view-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding: 1.05rem 1.2rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque-elevated);
+    box-shadow: var(--bevel-card);
+}
+.build-view-copy h2 {
+    font-family: var(--f-text);
+    font-size: 1rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+/* Every goal's description shares one cell, so the bar keeps the longest one's height and the sheet never moves. */
+.build-view-description {
+    display: grid;
+}
+.build-view-description > * {
+    grid-area: 1 / 1;
+    max-width: 68ch;
+    color: var(--bone-2);
+    font-size: 0.9rem;
+}
+.build-view-description > [aria-hidden='true'] {
+    visibility: hidden;
+}
+.build-view-tabs {
+    display: flex;
+    gap: 0.2rem;
+    padding: 0.2rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--ink-1);
+}
+.build-view-tabs a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-s);
+    color: var(--bone-2);
+    text-decoration: none;
+}
+.build-view-tabs a:hover {
+    background: var(--hover);
+    color: var(--bone);
+}
+.build-view-tabs a[aria-selected='true'] {
+    background: var(--ink-4);
+    color: var(--bone);
+    box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.build-view-tabs a[data-build-view-button='strongest'][aria-selected='true'] .ph {
+    color: var(--brass-hi);
+}
+.build-view-tabs a[data-build-view-button='safest'][aria-selected='true'] .ph {
+    color: var(--witch);
+}
+.build-view-tabs a[data-build-view-button='setup'][aria-selected='true'] .ph {
+    color: var(--moon);
+}
+.build-view-tabs a[aria-selected='true']:hover {
+    background: var(--brass-2);
+    color: var(--bone);
+}
+/* The selected tab's ring outranks the shared press tint, so the press repaints both. */
+.build-view-tabs a[aria-selected='true']:is(:active, [data-action-pressed]) {
+    box-shadow:
+        inset 0 0 0 1px var(--line-3),
+        inset 0 0 0 100rem var(--press-tint, rgb(155 216 175 / 0.12));
+}
+.build-view-tabs strong {
+    font-size: 0.95rem;
+}
+.build-view-tabs small {
+    display: none;
+}
+.build-compare-drawer {
+    margin-bottom: 2.25rem;
+    overflow: clip;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+}
+.build-compare-drawer > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.78rem 1.15rem;
+    color: var(--bone);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    list-style: none;
+}
+.build-compare-drawer > summary::-webkit-details-marker {
+    display: none;
+}
+.build-compare-drawer > summary:hover {
+    background: var(--hover);
+}
+.build-compare-drawer > summary > .ph {
+    color: var(--brass);
+    transition: rotate 0.15s ease;
+}
+.build-compare-drawer:not([open]) > summary > .ph {
+    rotate: -90deg;
+}
+.build-compare-count {
+    margin-left: auto;
+    color: var(--bone-3);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+.build-compare-body {
+    padding: 0 1.15rem 1rem;
+    border-top: 1px solid var(--line);
+}
+.build-compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+.build-compare-table thead th {
+    padding: 0.75rem 0.65rem 0.55rem;
+    border-bottom: 1px solid var(--line-2);
+    color: var(--bone-3);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+}
+.build-compare-table tbody th,
+.build-compare-table tbody td {
+    padding: 0.55rem 0.65rem;
+    border-bottom: 1px solid var(--line);
+    vertical-align: middle;
+}
+.build-compare-table tbody tr:last-child :is(th, td) {
+    border-bottom: 0;
+}
+.build-compare-table tbody th {
+    width: 11rem;
+    color: var(--bone-2);
+    font-weight: 600;
+    text-align: left;
+}
+.build-compare-table tbody tr[data-differs] th {
+    color: var(--brass-hi);
+}
+.build-compare-table tbody td[data-differs] {
+    background: rgb(210 176 108 / 0.08);
+    box-shadow: inset 2px 0 0 var(--brass-2);
+}
+.build-compare-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.75rem;
+}
+.build-sheet {
+    position: relative;
+    container-type: inline-size;
+    container-name: build-sheet;
+}
+/* The outgoing sheet during a goal crossfade lies over the incoming one, out of flow and out of the way. */
+.build-goal-content.is-leaving {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+.build-layout {
+    gap: 2rem;
+}
+.build-goal-content > :is(header, section, .build-goal-sheet, nav) + section {
+    margin-top: 3.5rem;
+}
+.build-section > header,
+.build-breakpoints > header {
+    margin-bottom: 1.25rem;
+}
+.build-section header p,
+.build-breakpoints header p {
+    max-width: 66ch;
+    color: var(--bone-2);
+    margin-top: 0.4rem;
+}
+.build-section > header span:not(.aside),
+.build-breakpoints > header > span,
+.build-run-sheet-heading > span,
+.build-setup-intro > div > span {
+    display: none;
+}
+.build-plan-overview > header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1.25rem;
+}
+.build-plan-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+.build-plan-summary dt {
+    margin-bottom: 0.25rem;
+    color: var(--brass);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+.build-plan-summary dd {
+    margin: 0;
+    color: var(--bone-2);
+}
+.build-verdict {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+.build-plan-sequence {
+    margin-top: 1.75rem;
+}
+.build-plan-sequence h3 {
+    margin-bottom: 1rem;
+}
+.build-plan-sequence p {
+    font-size: 0.95rem;
+}
+.build-plan-notes {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+}
+.build-plan-notes h3 {
+    font-family: var(--f-text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+.build-plan-notes li {
+    margin: 0.4rem 0 0.4rem 1rem;
+    list-style: disc;
+    color: var(--bone-2);
+    font-size: 0.9rem;
+}
+.context-ribbon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.25rem;
+    margin-top: 1.5rem;
+}
+.context-ribbon > div {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: var(--bone-2);
+    font-size: 0.875rem;
+}
+.context-ribbon strong {
+    font-weight: 400;
+}
+.build-run-sheet {
+    margin-top: 2.5rem;
+}
+.build-run-sheet-heading p {
+    color: var(--bone-2);
+    margin: 0.4rem 0 1rem;
+}
+/*
+ * The five essentials are one link each. A narrow sheet lists them as rows, a medium sheet sets two cards over
+ * three, and only the full-width sheet fits all five side by side with unwrapped names.
+ */
+.boon-priority-overview {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.5rem;
+    list-style: none;
+    padding: 0;
+}
+.boon-priority-overview li {
+    position: relative;
+    display: grid;
+    gap: 0.4rem;
+    align-content: start;
+    padding: 0.85rem;
+    border-top: 2px solid var(--accent, var(--brass-2));
+    border-radius: 0 0 var(--radius) var(--radius);
+    background:
+        radial-gradient(
+            ellipse 95% 65% at 50% 0%,
+            color-mix(in srgb, var(--accent, var(--brass)) 18%, transparent),
+            transparent 72%
+        ),
+        rgb(19 32 31 / 0.72);
+}
+.boon-priority-overview li:hover {
+    background:
+        radial-gradient(
+            ellipse 95% 65% at 50% 0%,
+            color-mix(in srgb, var(--accent, var(--brass)) 26%, transparent),
+            transparent 72%
+        ),
+        var(--ink-3);
+}
+.boon-priority-overview li[data-slot-secured='true'] {
+    border-top-color: var(--witch);
+    background:
+        radial-gradient(ellipse 95% 65% at 50% 0%, rgb(155 216 175 / 0.22), transparent 74%), rgb(22 51 39 / 0.68);
+}
+.boon-priority-overview li[data-slot-secured='true']::before {
+    position: absolute;
+    top: 0.55rem;
+    right: 0.65rem;
+    color: var(--witch);
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+    content: '✓';
+    pointer-events: none;
+}
+.boon-priority-overview li[data-slot-secured='true'] > span {
+    color: var(--witch);
+}
+.boon-priority-overview li:has(.record-link:focus-visible) {
+    outline: 2px solid var(--witch);
+    outline-offset: 2px;
+}
+.boon-priority-overview li > span {
+    color: var(--brass);
+    font-size: 0.75rem;
+}
+.boon-priority-overview li > strong {
+    font-weight: 600;
+}
+.boon-priority-overview .record-link {
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.boon-priority-overview .record-link::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+}
+.boon-priority-overview .record-link:focus-visible {
+    outline: none;
+}
+.run-tracker {
+    display: grid;
+    gap: 0.65rem;
+    margin-top: 0.75rem;
+    padding: 0.75rem 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+}
+.run-tracker[data-tracker-complete='true'] {
+    border-color: color-mix(in srgb, var(--witch) 48%, var(--line-2));
+    box-shadow: inset 0 1px 0 rgb(155 216 175 / 0.2);
+}
+.run-tracker-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.85rem;
+}
+.run-tracker-title {
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.run-tracker-status {
+    color: var(--brass-hi);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+.run-tracker[data-tracker-complete='true'] .run-tracker-status {
+    color: var(--witch);
+}
+.run-tracker-reset {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin-left: auto;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius-s);
+    background: var(--ink-1);
+    color: var(--bone-2);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+.run-tracker-reset:not(:disabled):hover {
+    border-color: var(--line-3);
+    background: var(--ink-3);
+    color: var(--bone);
+}
+.run-tracker-reset:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+.run-tracker-slots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+.run-tracker-slot {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.72rem;
+    border: 1px solid color-mix(in srgb, var(--accent, var(--line-2)) 42%, var(--line));
+    border-radius: 62rem;
+    background: rgb(8 15 16 / 0.62);
+    color: var(--bone-2);
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+}
+.run-tracker-slot > .ph {
+    color: var(--accent, var(--brass));
+    font-size: 0.85rem;
+    opacity: 0.45;
+}
+.run-tracker-slot:hover {
+    border-color: var(--accent, var(--line-3));
+    background: var(--ink-3);
+    color: var(--bone);
+}
+.run-tracker-slot[aria-pressed='true'] {
+    border-color: var(--witch);
+    background: rgb(22 51 39 / 0.82);
+    color: var(--bone);
+    box-shadow: inset 0 0 0 1px rgb(155 216 175 / 0.25);
+}
+.run-tracker-slot[aria-pressed='true'] > .ph {
+    color: var(--witch);
+    opacity: 1;
+}
+.run-tracker-slot[aria-pressed='true']:hover {
+    background: var(--witch-2);
+    color: var(--bone);
+}
+.run-tracker-slot[aria-pressed='true']:is(:active, [data-action-pressed]) {
+    box-shadow:
+        inset 0 0 0 1px var(--witch),
+        inset 0 0 0 100rem var(--press-tint, rgb(155 216 175 / 0.12));
+}
+@container build-sheet (width < 56rem) {
+    .boon-priority-overview {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    .boon-priority-overview li {
+        grid-column: span 2;
+    }
+    .boon-priority-overview li:nth-child(-n + 2) {
+        grid-column: span 3;
+    }
+}
+@container build-sheet (width < 44.5rem) {
+    .boon-priority-overview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 0.4rem;
+    }
+    .boon-priority-overview li,
+    .boon-priority-overview li:nth-child(-n + 2) {
+        grid-column: auto;
+        grid-template-columns: 5.5rem minmax(0, 1fr);
+        align-items: center;
+        gap: 0 0.85rem;
+        padding: 0.65rem 0.85rem;
+        border-top: 0;
+        border-left: 2px solid var(--accent, var(--brass-2));
+        border-radius: 0 var(--radius) var(--radius) 0;
+        background:
+            radial-gradient(
+                ellipse 45% 95% at 0% 50%,
+                color-mix(in srgb, var(--accent, var(--brass)) 16%, transparent),
+                transparent 72%
+            ),
+            rgb(19 32 31 / 0.72);
+    }
+    .boon-priority-overview li[data-slot-secured='true'],
+    .boon-priority-overview li[data-slot-secured='true']:nth-child(-n + 2) {
+        border-left-color: var(--witch);
+        background:
+            radial-gradient(ellipse 45% 95% at 0% 50%, rgb(155 216 175 / 0.2), transparent 72%), rgb(22 51 39 / 0.68);
+    }
+    .boon-priority-overview li > strong {
+        grid-row: 2;
+    }
+    .boon-priority-overview .record-link {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        font-size: 0.9rem;
+    }
+}
+@container build-sheet (width < 22rem) {
+    .boon-priority-overview li,
+    .boon-priority-overview li:nth-child(-n + 2) {
+        grid-template-columns: 4.25rem minmax(0, 1fr);
+        column-gap: 0.6rem;
+    }
+}
+.build-breakpoints > ol {
+    display: grid;
+    gap: 0.75rem;
+    padding: 0;
+    list-style: none;
+}
+.build-breakpoints li {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.85rem;
+    border-top: 1px solid var(--line);
+}
+.build-breakpoints li > span {
+    font: 2rem/1 var(--f-display);
+    color: var(--brass);
+}
+.build-breakpoints li p {
+    margin-top: 0.4rem;
+    color: var(--bone-2);
+}
+.build-breakpoints li small {
+    display: block;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+.breakpoint-references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+    margin-top: 0.5rem;
+}
+/*
+ * Each slot is its own row group: a brass heading row, then first choice, fallbacks, and why. A wide sheet keeps
+ * them as three table columns. A narrow sheet turns each group into a card with full-width labelled blocks.
+ */
+.boon-priorities-table {
+    table-layout: fixed;
+}
+table.grid.boon-priorities-table th {
+    padding-inline: var(--hover-x);
+    white-space: normal;
+}
+table.grid.boon-priorities-table td {
+    padding: 0.75rem var(--hover-x) 1.1rem;
+}
+table.grid.boon-priorities-table th.boon-slot {
+    padding: 1.1rem var(--hover-x) 0;
+    border-top: 1px solid var(--line-2);
+    border-bottom: 0;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent, var(--brass)) 14%, transparent),
+        transparent 62%
+    );
+    color: var(--brass);
+    font-size: 0.875rem;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.boon-slot span {
+    display: inline-block;
+    margin-right: 0.85rem;
+    font-weight: 600;
+}
+.boon-slot strong {
+    display: inline-block;
+    color: var(--bone-3);
+    font-size: 0.8rem;
+    font-weight: 400;
+}
+.boon-priorities-table .pick {
+    grid-template-columns: 2rem auto auto;
+    justify-content: start;
+    gap: 0.6rem;
+    margin: 0 calc(-1 * var(--hover-x)) 0.4rem;
+    padding: 0.6rem var(--hover-x);
+}
+.boon-priorities-table td[data-label='First choice'] > .pick[data-divine-pick] {
+    border-left: 3px solid color-mix(in srgb, var(--accent, var(--brass)) 78%, transparent);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--accent, var(--brass)) 10%, transparent),
+        transparent 55%
+    );
+}
+.boon-priorities-table td[data-label='First choice'] > .pick[data-divine-pick]:hover {
+    background:
+        linear-gradient(90deg, color-mix(in srgb, var(--accent, var(--brass)) 16%, transparent), transparent 62%),
+        var(--hover);
+}
+.boon-priorities-table .pick > .subject-art {
+    width: 2rem;
+    height: 2rem;
+}
+.boon-priorities-table .pick strong {
+    white-space: nowrap;
+    font-size: 0.9rem;
+}
+@container build-sheet (width < 44.5rem) {
+    table.grid.boon-priorities-table {
+        display: grid;
+        gap: 0.85rem;
+        width: 100%;
+        margin-inline: 0;
+    }
+    table.grid.boon-priorities-table > thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+    table.grid.boon-priorities-table > tbody {
+        display: grid;
+        padding: 0 1rem 1rem;
+        border: 1px solid var(--line);
+        border-top: 2px solid var(--accent, var(--brass-2));
+        border-radius: var(--radius);
+        background: rgb(19 32 31 / 0.55);
+    }
+    table.grid.boon-priorities-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+    }
+    table.grid.boon-priorities-table :is(th, td),
+    table.grid.boon-priorities-table :is(th, td):is(:first-child, :last-child) {
+        display: block;
+        padding: 0;
+        border: 0;
+    }
+    table.grid.boon-priorities-table th.boon-slot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.25rem 1rem;
+        margin-bottom: 1rem;
+        padding: 0.85rem 0 0.75rem;
+        border-bottom: 1px solid var(--line);
+        background: none;
+    }
+    table.grid.boon-priorities-table td[data-label]::before {
+        display: block;
+        margin-bottom: 0.4rem;
+        color: var(--bone-3);
+        content: attr(data-label);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+    .boon-slot span {
+        margin-right: 0;
+    }
+}
+.boon-effect {
+    color: var(--bone-2);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.boon-fit {
+    display: block;
+    margin-top: 0.45rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.boon-fallback + .boon-fallback {
+    margin-top: 1.25rem;
+}
+.boon-priorities-table details {
+    margin-top: 0.75rem;
+}
+.boon-priorities-table summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-inline: calc(-1 * var(--hover-x));
+    padding: 0.6rem var(--hover-x);
+    color: var(--bone-2);
+    cursor: pointer;
+    font-size: 0.85rem;
+    border-radius: var(--radius);
+    list-style: none;
+}
+.boon-priorities-table summary::-webkit-details-marker {
+    display: none;
+}
+.boon-priorities-table summary:hover {
+    background: var(--hover);
+}
+.boon-priorities-table summary > .ph,
+.useful-tier > summary > .ph {
+    color: var(--brass);
+    transition: rotate 0.15s ease;
+}
+.boon-priorities-table details:not([open]) > summary > .ph,
+.useful-tier:not([open]) > summary > .ph {
+    rotate: -90deg;
+}
+.boon-alternatives {
+    padding: 0.75rem 0;
+}
+.boon-alternatives > div + div {
+    margin-top: 1rem;
+}
+.arcana-loadout {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.arcana-loadout li {
+    border-top: 1px solid var(--line);
+}
+.arcana-loadout li[data-arcana-role='core'] {
+    box-shadow: inset 2px 0 0 var(--brass-2);
+}
+.arcana-loadout .pick {
+    grid-template-columns: 3rem minmax(0, 1fr) auto;
+    gap: 1rem;
+    padding: 1rem 0.85rem;
+}
+.arcana-loadout .pick > .subject-art {
+    width: 3rem;
+    height: 4rem;
+}
+.keepsake-plan > ol {
+    display: grid;
+    grid-template-columns: repeat(var(--keepsake-stages, 2), minmax(0, 1fr));
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+.keepsake-plan li {
+    position: relative;
+    padding: 1rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque-brass);
+    box-shadow: inset 0 1px 0 rgb(237 212 151 / 0.12);
+}
+.keepsake-plan li:not(:last-child)::after {
+    position: absolute;
+    top: 1.95rem;
+    left: calc(100% + 1px);
+    width: 1.5rem;
+    border-top: 2px dashed color-mix(in srgb, var(--brass) 65%, transparent);
+    content: '';
+    pointer-events: none;
+}
+.keepsake-plan .route-step {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--brass-2);
+    border-radius: 50%;
+    background: rgb(210 176 108 / 0.12);
+    color: var(--brass-hi);
+    font: 600 1.15rem/1 var(--f-display);
+}
+.keepsake-plan li strong {
+    color: var(--brass);
+    font-size: 0.85rem;
+}
+.keepsake-plan .pick {
+    margin: 0.5rem -0.85rem;
+}
+.keepsake-plan .pick strong {
+    color: var(--bone);
+    font-size: 0.95rem;
+}
+.keepsake-plan p {
+    margin: 0.75rem 0;
+    color: var(--bone-2);
+    font-size: 0.9rem;
+}
+.keepsake-plan small {
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    line-height: 1.45;
+}
+.companion-plan td:first-child,
+.hammer-table td:first-child {
+    width: 13rem;
+}
+.companion-plan .pick,
+.hammer-table .pick {
+    margin-inline: -0.85rem;
+}
+/* The row is the link, so the pick inside it does not paint a second hover. */
+.pick.row-link:hover {
+    background: none;
+}
+/* Familiar and Hex rows stack under their pick whenever their own section is too narrow for four columns. */
+.companion-plan {
+    container: companion / inline-size;
+}
+@container companion (width < 44.5rem) {
+    .companion-plan table.grid {
+        display: block;
+        width: 100%;
+        margin-inline: 0;
+    }
+    .companion-plan table.grid thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+    }
+    .companion-plan table.grid tbody {
+        display: block;
+    }
+    .companion-plan table.grid tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 0.75rem 1rem;
+        margin-inline: calc(-1 * var(--hover-x));
+        padding: 0.85rem var(--hover-x) 1rem;
+        border-bottom: 1px solid var(--line);
+        border-radius: var(--radius);
+    }
+    .companion-plan table.grid tr:has(.row-link):hover {
+        background: var(--hover);
+    }
+    .companion-plan table.grid tr:has(.row-link):hover td {
+        background: none;
+    }
+    .companion-plan table.grid :is(td, td:first-child, td:last-child) {
+        display: block;
+        grid-column: 1 / -1;
+        width: auto;
+        padding: 0;
+        border: 0;
+        background: none;
+    }
+    .companion-plan table.grid td.name {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .companion-plan table.grid td.r {
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+    }
+    .companion-plan table.grid td[data-label]:not(.name, .r)::before {
+        display: block;
+        margin-bottom: 0.3rem;
+        color: var(--bone-3);
+        content: attr(data-label);
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+}
+.build-section-note {
+    margin: -0.5rem 0 1.25rem;
+    color: var(--bone-3);
+    font-size: 0.9rem;
+}
+.pri {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: priority;
+}
+.pri li {
+    display: grid;
+    grid-template-columns: 2rem 9rem minmax(0, 1fr);
+    gap: 1rem;
+    align-items: baseline;
+    padding: 0.85rem;
+    border-top: 1px solid var(--line);
+    counter-increment: priority;
+}
+.pri li::before {
+    content: counter(priority);
+    color: var(--brass);
+    font: 1.65rem/1 var(--f-display);
+}
+.pri span {
+    color: var(--bone-2);
+    font-size: 0.9rem;
+}
+.rare-target-group + .rare-target-group {
+    margin-top: 2rem;
+}
+.rare-target-group > header {
+    padding-bottom: 1rem;
+}
+.rare-target-group > header p {
+    font-size: 0.9rem;
+}
+/* Cards keep the longest Duo or Legendary name on one line beside its disc. */
+.rare-targets {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 1rem;
+}
+.rare-target-heading .pick strong {
+    white-space: nowrap;
+}
+.rare-target-card {
+    position: relative;
+    overflow: hidden;
+    padding: 1rem;
+    border: 1px solid var(--line-2);
+    border-left: 3px solid color-mix(in srgb, var(--accent, var(--brass)) 78%, transparent);
+    border-radius: var(--radius);
+    background: var(--surface-plaque);
+}
+.rare-target-card::before {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    content: '';
+    pointer-events: none;
+}
+.rare-target-card[data-rare-kind='duo'] {
+    border-color: color-mix(in srgb, var(--rarity-duo) 32%, var(--line-2));
+    border-left-color: color-mix(in srgb, var(--accent, var(--rarity-duo)) 82%, transparent);
+    background:
+        linear-gradient(155deg, rgb(155 216 175 / 0.09), rgb(210 176 108 / 0.06) 44%, transparent 72%),
+        var(--surface-plaque);
+}
+.rare-target-card[data-rare-kind='duo']::before {
+    background: linear-gradient(90deg, var(--rarity-duo), var(--brass-hi));
+}
+.rare-target-card[data-rare-kind='legendary'] {
+    border-color: color-mix(in srgb, var(--rarity-legendary) 44%, var(--line-2));
+    border-left-color: color-mix(in srgb, var(--accent, var(--rarity-legendary)) 84%, transparent);
+    background:
+        linear-gradient(155deg, rgb(245 194 88 / 0.12), rgb(210 176 108 / 0.07) 46%, transparent 74%),
+        var(--surface-plaque);
+}
+.rare-target-card[data-rare-kind='legendary']::before {
+    background: linear-gradient(90deg, var(--rarity-legendary), #f29d49 58%, var(--brass-hi));
+}
+.rare-target-heading .pick {
+    margin: -0.25rem -0.85rem 0.5rem;
+}
+.rare-target-opens-with {
+    margin-top: 1rem;
+}
+.rare-target-opens-with > span {
+    color: var(--brass);
+    font-size: 0.8rem;
+}
+.rare-target-opens-with ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.5rem;
+    padding: 0;
+    list-style: none;
+}
+.rare-target-card > .muted {
+    font-size: 0.875rem;
+    margin-top: 0.65rem;
+}
+.rare-target-card footer {
+    margin-top: 1rem;
+}
+.rare-target-requirements {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--ink-1);
+    color: var(--bone-2);
+    font: 600 0.875rem var(--f-text);
+    cursor: pointer;
+}
+.rare-target-requirements:hover {
+    background: var(--ink-3);
+    color: var(--bone);
+    border-color: var(--brass);
+}
+.rare-target-popover {
+    position: fixed;
+    inset: auto;
+    top: anchor(bottom);
+    left: anchor(left);
+    position-try-fallbacks: flip-block, flip-inline;
+    width: min(28rem, calc(100vw - 2rem));
+    max-height: 75svh;
+    overflow: auto;
+    margin: 0.5rem 0;
+    padding: 1.15rem;
+    border: 1px solid color-mix(in srgb, var(--brass-hi) 52%, var(--line-3));
+    border-radius: var(--radius);
+    background: var(--surface-plaque-elevated);
+    color: var(--bone);
+    box-shadow:
+        inset 0 1px 0 rgb(237 212 151 / 0.28),
+        0 0 0 1px rgb(210 176 108 / 0.15),
+        var(--shadow-lift);
+    font-size: 0.9rem;
+}
+.rare-target-popover > span {
+    display: block;
+    padding-bottom: 0.55rem;
+    border-bottom: 1px solid var(--line-2);
+    color: var(--brass-hi);
+    margin-bottom: 0.8rem;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.rare-target-popover section + section {
+    margin-top: 1rem;
+}
+.rare-target-popover ul,
+.rare-target-popover ol {
+    padding: 0;
+    list-style: none;
+}
+.rare-target-popover li {
+    margin-top: 0.4rem;
+}
+.requirement-options li > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.6rem;
+}
+.requirement-options li > span,
+.requirement-reuse-note {
+    display: block;
+    color: var(--bone-3);
+    font-size: 0.8rem;
+    margin: 0.7rem 0 0.25rem;
+}
+@supports not (top: anchor(bottom)) {
+    .rare-target-popover {
+        inset: 50% auto auto 50%;
+        transform: translate(-50%, -50%);
+        margin: 0;
+    }
+}
+.useful-tier {
+    margin-top: 0.6rem;
+    border-top: 1px solid var(--line);
+}
+.useful-tier > summary {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    cursor: pointer;
+    color: var(--bone);
+    border-radius: var(--radius);
+}
+.useful-tier > summary:hover {
+    background: var(--hover);
+}
+.useful-tier > summary::-webkit-details-marker {
+    display: none;
+}
+.useful-tier small {
+    margin-left: auto;
+    color: var(--bone-3);
+}
+.useful-tier-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+}
+.useful-tier-grid article {
+    padding: 0.85rem;
+    border-top: 1px solid var(--line);
+}
+.useful-tier-grid .record-link {
+    margin: -0.3rem -0.5rem 0.5rem;
+}
+.interaction-ledger {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+.interaction-ledger > li {
+    padding: 1rem 0.85rem;
+    border-top: 1px solid var(--line);
+}
+.interaction-references {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-bottom: 0.65rem;
+}
+.interaction-ledger p,
+.route-plan p {
+    color: var(--bone-2);
+}
+.interaction-ledger small {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+.route-plan-prose p + p {
+    margin-top: 0.75rem;
+}
+.build-setup-intro > p {
+    color: var(--bone-3);
+    margin-top: 0.75rem;
+}
+/*
+ * Setup names each preparation by goal. What both goals share is shown once above, and the goal columns sit side
+ * by side wherever their lists keep a readable width.
+ */
+.prep-shared {
+    margin-bottom: 2.75rem;
+}
+.prep-shared > h3,
+.prep-head {
+    margin-bottom: 1.25rem;
+    padding-top: 0.85rem;
+    border-top: 2px solid var(--brass-2);
+}
+.prep-shared > h3,
+.prep-head h3 {
+    font-family: var(--f-display);
+    font-size: 1.45rem;
+    line-height: 1.15;
+}
+.prep-goals {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: 2.75rem 2rem;
+}
+.prep-goals--compact {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.prep-goals > article {
+    min-width: 0;
+}
+.prep-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+}
+.prep-plans {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.build-setup-loadouts :is(.prep-shared, article) > section + section {
+    margin-top: 1.75rem;
+}
+.build-setup-loadouts h4 {
+    margin-bottom: 0.75rem;
+    font-size: 1.125rem;
+}
+.build-setup-loadouts ul {
+    padding: 0;
+    list-style: none;
+}
+.build-setup-loadouts li {
+    border-top: 1px solid var(--line);
+}
+.build-setup-loadouts section > small,
+.build-setup-loadouts section > p {
+    display: block;
+    margin-top: 0.6rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+}
+.build-unlock-card {
+    border-color: var(--line-2);
+    border-top-width: 2px;
+    background: var(--surface-plaque-elevated);
+    box-shadow: var(--bevel-top);
+}
+.build-unlock-card[data-unlock-tier='starting'] {
+    border-top-color: var(--witch);
+}
+.build-unlock-card[data-unlock-tier='standard'] {
+    border-top-color: var(--brass);
+}
+.build-unlock-card[data-unlock-tier='hidden'] {
+    border-top-color: var(--rarity-epic);
+}
+.build-unlock-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.22rem 0.65rem;
+    border: 1px solid var(--line-2);
+    border-radius: 62rem;
+    background: rgb(8 15 16 / 0.6);
+    color: var(--brass-hi);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.build-unlock-card[data-unlock-tier='starting'] .build-unlock-badge {
+    border-color: color-mix(in srgb, var(--witch) 48%, transparent);
+    background: rgb(155 216 175 / 0.11);
+    color: var(--witch);
+}
+.build-unlock-card[data-unlock-tier='standard'] .build-unlock-badge {
+    border-color: color-mix(in srgb, var(--brass) 52%, transparent);
+    background: rgb(210 176 108 / 0.13);
+    color: var(--brass-hi);
+}
+.build-unlock-card[data-unlock-tier='hidden'] .build-unlock-badge {
+    border-color: color-mix(in srgb, var(--rarity-epic) 56%, var(--brass) 44%);
+    background: linear-gradient(135deg, rgb(194 153 255 / 0.2), rgb(210 176 108 / 0.12));
+    color: var(--rarity-epic);
+}
+.build-unlock-card h2 {
+    font-size: 1.45rem;
+    margin: 0.55rem 0 0.8rem;
+}
+.build-unlock-card p {
+    color: var(--bone-2);
+}
+.build-unlock-card > ol {
+    list-style: decimal;
+    margin: 0 0 0 1.1rem;
+}
+.build-unlock-card > ol li + li {
+    margin-top: 0.6rem;
+}
+.build-unlock-card nav {
+    margin-top: 1rem;
+}
+.build-unlock-card nav > a {
+    display: block;
+    margin-top: 0.6rem;
+    padding: 0.4rem 0;
+}
+.build-unlock-cost strong {
+    color: var(--brass);
+    font-size: 0.8rem;
+}
+.build-unlock-cost ul {
+    padding: 0;
+    list-style: none;
+    margin-top: 0.4rem;
+}
+.build-unlock-cost li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+.build-rail .rail-toc a {
+    padding: 0.15rem 0.85rem;
+    line-height: 1.25;
+}
+.build-rail ul {
+    list-style: none;
+    padding: 0;
+}
+@container build-sheet (max-width: 26rem) {
+    .keepsake-plan > ol {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .keepsake-plan li:not(:last-child)::after {
+        display: none;
+    }
+    .rare-targets {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .build-plan-sequence .sequence {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+[data-build-head][hidden] {
+    display: none;
+}
+.build-detail-head + .build-view-control .build-view-tabs {
+    border: 0;
+    padding: 0;
+    background: none;
+}
+.build-detail-head .build-head-note {
+    grid-column: 2;
+}
+.surface-build-detail .backdrop-scene {
+    -webkit-mask-image:
+        linear-gradient(180deg, #000 50%, transparent 96%), linear-gradient(90deg, transparent 4%, #000 52%);
+    mask-image: linear-gradient(180deg, #000 50%, transparent 96%), linear-gradient(90deg, transparent 4%, #000 52%);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+}
+.surface-build-detail .backdrop-scene img {
+    opacity: 0.32;
+}
+.build-goal-switch {
+    justify-self: end;
+}
+
+/* Section index inside a goal sheet: a quiet two-column list of padded links, one column on phones. */
+.build-variant-panel > .build-jump {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.1rem 1.5rem;
+    margin: 1.25rem calc(-1 * var(--hover-x)) 1.75rem;
+    padding: 0.85rem var(--hover-x);
+    border-block: 1px solid var(--line);
+}
+.build-variant-panel > .build-jump a {
+    display: block;
+    margin-inline: calc(-1 * var(--hover-x));
+    padding: 0.3rem var(--hover-x) 0.3rem calc(var(--hover-x) + 1.25rem);
+    border-radius: var(--radius-s);
+    color: var(--bone-2);
+    font-size: 0.9rem;
+    text-decoration: none;
+    text-indent: -1.25rem;
+}
+.build-variant-panel > .build-jump a::before {
+    display: inline-block;
+    width: 1.25rem;
+    color: var(--brass);
+    content: '→';
+    opacity: 0.7;
+    text-indent: 0;
+}
+.build-variant-panel > .build-jump a:hover {
+    background: var(--hover);
+    color: var(--bone);
+}
+@media (max-width: 52rem) {
+    .build-variant-panel > .build-jump {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+.build-aspect-progression .progression-table {
+    font-size: 0.9rem;
+}
+.build-aspect-progression table.grid :is(th, td) {
+    padding: 1rem 0.85rem;
+    text-align: left;
+    vertical-align: top;
+}
+.build-aspect-progression table.grid thead th {
+    padding-block: 0.5rem;
+}
+.build-aspect-progression table.grid tbody th {
+    color: var(--brass);
+    white-space: nowrap;
+}
+.build-aspect-progression table.grid tbody th small {
+    display: block;
+    margin-top: 0.4rem;
+    color: var(--bone-3);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.build-aspect-progression .progression-effects,
+.build-aspect-progression .progression-costs {
+    display: grid;
+    gap: 0.4rem;
+}
+.build-aspect-progression .progression-effects > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    justify-content: space-between;
+}
+.build-aspect-progression dt {
+    color: var(--bone-2);
+}
+.build-aspect-progression dd {
+    margin: 0;
+    color: var(--bone);
+    font-weight: 600;
+}
+.build-aspect-progression .progression-costs > span {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.build-aspect-progression .progression-costs b {
+    color: var(--brass);
+}
+.build-aspect-progression .progression-empty {
+    color: var(--bone-3);
+}
+.build-aspect-progression table.grid tr:hover,
+.build-aspect-progression table.grid tbody tr:hover td {
+    background: none;
+}
+@media (max-width: 47.99rem) {
+    table.grid.hammer-table {
+        table-layout: fixed;
+    }
+    table.grid.hammer-table thead {
+        display: none;
+    }
+    table.grid.hammer-table tbody {
+        display: block;
+    }
+    table.grid.hammer-table tr {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        padding: 0.65rem 0;
+        border-top: 1px solid var(--line-2);
+    }
+    .build-sheet table.grid.hammer-table :is(th, td) {
+        display: block;
+        width: auto;
+        padding: 0.5rem 0.85rem;
+        border: 0;
+    }
+    table.grid.hammer-table td:first-child {
+        grid-row: 1;
+        grid-column: 1;
+    }
+    table.grid.hammer-table td:last-child {
+        grid-row: 1;
+        grid-column: 2;
+        align-self: center;
+    }
+    table.grid.hammer-table td:not(:first-child, :last-child) {
+        grid-column: 1 / -1;
+    }
+    table.grid.hammer-table td:not(:first-child, :last-child)::before {
+        content: attr(data-label);
+        display: block;
+        margin-bottom: 0.35rem;
+        color: var(--bone-3);
+        font-size: 0.75rem;
+        font-weight: 600;
+    }
+    .build-aspect-progression table.grid thead {
+        display: none;
+    }
+    .build-aspect-progression table.grid :is(th, td) {
+        display: block;
+        padding: 0.6rem 0.85rem;
+        border: 0;
+    }
+}

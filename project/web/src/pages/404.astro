@@ -1,0 +1,149 @@
+---
+import ContentLayout from '../layouts/ContentLayout.astro';
+import { getPublication } from '../lib/publication';
+
+const publication = getPublication();
+---
+
+<ContentLayout
+    title='Page not found'
+    description='The requested NeonHades2 page could not be found. Return home or search the Hades II guide and reference.'
+    steamBuildId={publication.source.steamBuildId}
+    surface='knowledge not-found'
+    mainClass='not-found-main'
+    robots='noindex,follow'>
+    <section class='not-found' aria-labelledby='not-found-title'>
+        <div class='not-found-signal' aria-hidden='true'>
+            <span class='not-found-digit not-found-digit-left'>4</span>
+            <img src='/art/decor/shades.webp' width='273' height='273' alt='' loading='eager' decoding='async' />
+            <span class='not-found-digit not-found-digit-right'>4</span>
+        </div>
+
+        <div class='not-found-copy'>
+            <h1 id='not-found-title'>This path ends here.</h1>
+            <p>The page may have moved, or the address may be incomplete.</p>
+            <p>Search Knowledge for one exact answer, or return to the start.</p>
+
+            <nav class='not-found-actions' aria-label='Recover from the missing page'>
+                <a class='btn primary' href='/knowledge/#search'>
+                    <span>Search Knowledge</span>
+                    <i class='ph ph-magnifying-glass' aria-hidden='true'></i>
+                </a>
+                <a class='btn' href='/'>
+                    <span>Return home</span>
+                    <i class='ph ph-arrow-right' aria-hidden='true'></i>
+                </a>
+            </nav>
+        </div>
+    </section>
+</ContentLayout>
+
+<style>
+    :global(.content-main.not-found-main) {
+        display: grid;
+        align-items: center;
+        min-height: 65svh;
+    }
+    .not-found {
+        display: grid;
+        grid-template-columns: 14rem minmax(0, 1fr);
+        gap: 3rem;
+        align-items: center;
+        padding: 2rem 0;
+    }
+    .not-found-signal {
+        position: relative;
+        isolation: isolate;
+        display: grid;
+        grid-template-columns: 1fr 6rem 1fr;
+        align-items: center;
+    }
+    .not-found-signal::before {
+        position: absolute;
+        z-index: -1;
+        inset: -1.5rem 0.75rem;
+        border-radius: 50%;
+        background: radial-gradient(
+            56% 56% at 50% 50%,
+            rgb(155 216 175 / 0.28),
+            rgb(146 131 185 / 0.16) 46%,
+            transparent 74%
+        );
+        filter: blur(1.25rem);
+        content: '';
+        pointer-events: none;
+    }
+    .not-found-digit {
+        background: linear-gradient(180deg, var(--brass-hi) 10%, var(--brass) 56%, var(--brass-2) 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        font-family: var(--f-display);
+        font-size: 7rem;
+        font-weight: 600;
+        line-height: 1;
+        text-align: center;
+        filter: drop-shadow(0 0.5rem 1.25rem rgb(0 0 0 / 0.55));
+    }
+    .not-found-signal img {
+        position: relative;
+        width: 6rem;
+        height: auto;
+        filter: drop-shadow(0 0 1.25rem var(--witch-glow));
+    }
+    .not-found-copy {
+        position: relative;
+        padding: 2rem 2.25rem;
+        border: 1px solid var(--line-2);
+        border-left: 2px solid var(--brass);
+        border-radius: var(--radius);
+        background: var(--surface-plaque);
+        box-shadow: var(--bevel-card);
+    }
+    .not-found-copy::before {
+        position: absolute;
+        inset: -1px var(--radius) auto;
+        height: 1px;
+        background: var(--rule-gilded);
+        content: '';
+        pointer-events: none;
+    }
+    .not-found-copy h1 {
+        margin-bottom: 1.5rem;
+    }
+    .not-found-copy p {
+        max-width: 42ch;
+        color: var(--bone-2);
+        font-size: 1.125rem;
+    }
+    .not-found-copy p + p {
+        margin-top: 0.5rem;
+    }
+    .not-found-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+        margin-top: 2rem;
+    }
+    @media (max-width: 48rem) {
+        .not-found {
+            grid-template-columns: minmax(0, 1fr);
+            gap: 1.5rem;
+        }
+        .not-found-signal {
+            width: 12rem;
+        }
+        .not-found-digit {
+            font-size: 6rem;
+        }
+        .not-found-copy {
+            padding: 1.5rem;
+        }
+    }
+    @media (forced-colors: active) {
+        .not-found-digit {
+            background: none;
+            color: CanvasText;
+        }
+    }
+</style>

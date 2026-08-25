@@ -1,0 +1,167 @@
+/* Complex facts keep their complete authored content in the main reading lane. */
+.record-page-frame :is(.metric-list, .rarity-scaling-list, .fact-list) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    margin: 0;
+}
+.record-page-frame :is(.metric-list, .rarity-scaling-list, .fact-list) > div {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+    padding: 0.75rem 0;
+}
+.record-page-frame .record-field--fact .rarity-scaling-list {
+    gap: 0.35rem 1rem;
+}
+.record-page-frame .record-field--fact .rarity-scaling-list > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0;
+}
+.record-page-frame :is(.metric-list, .rarity-scaling-list, .fact-list, .cost-groups) dt {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}
+.record-page-frame :is(.metric-list, .rarity-scaling-list, .fact-list, .cost-groups) dd {
+    margin: 0;
+    color: var(--bone);
+}
+.record-page-frame .plain-list {
+    display: grid;
+    gap: 0.5rem;
+    padding-left: 1.15rem;
+}
+/* A single rule reads as a sentence, so it keeps the text edge. */
+.record-page-frame .plain-list:has(> li:only-child) {
+    padding-left: 0;
+}
+.record-page-frame .plain-list.pairs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1rem;
+    padding: 0;
+    list-style: none;
+}
+.record-page-frame .named-description-list,
+.record-page-frame .reader-steps {
+    display: grid;
+    gap: 1rem;
+    padding-left: 1.4rem;
+}
+.record-page-frame .named-description-list > li > :is(strong, span) {
+    display: block;
+}
+.record-page-frame .named-description-list > li > span {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}
+.record-page-frame .reader-steps li::marker {
+    color: var(--brass);
+}
+.record-page-frame .cost-groups {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+}
+.record-page-frame .cost-groups > div {
+    display: grid;
+    gap: 0.5rem;
+}
+.record-page-frame .cost-groups dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.record-page-frame .cost-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+.record-page-frame .cost-quantity {
+    color: var(--brass);
+    font-size: 1rem;
+}
+.record-page-frame .record-field__value > .record-link:not(.relationship-record-link),
+.record-page-frame .cost-item .record-link,
+.record-page-frame .reference-cloud > .record-link:not(.relationship-record-link) {
+    padding: 0.6rem 0.85rem;
+    text-decoration: none;
+}
+.record-page-frame .reference-cloud > .record-link:not(.relationship-record-link) {
+    display: flex;
+    width: 100%;
+    border-bottom: 1px solid var(--line);
+}
+.record-page-frame .record-field__value > .record-link:not(.relationship-record-link):hover,
+.record-page-frame .cost-item .record-link:hover,
+.record-page-frame .reference-cloud > .record-link:not(.relationship-record-link):hover {
+    background: var(--ink-3);
+}
+.record-page-frame .boon-pool-groups {
+    display: grid;
+    gap: 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+.record-page-frame .boon-pool-group > header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--line-2);
+}
+.record-page-frame .boon-pool-group h3 {
+    font-family: var(--f-display);
+    font-size: 1.35rem;
+}
+.record-page-frame .boon-pool-group > header > span {
+    color: var(--bone-3);
+}
+.record-page-frame :is(.prerequisite-choice, .prerequisite-groups, .upgrade-groups) {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.record-page-frame :is(.prerequisite-groups > li, .upgrade-groups > section) {
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--line);
+    border-left: 2px solid color-mix(in srgb, var(--domain-accent, var(--accent)) 60%, var(--brass));
+    border-radius: var(--radius);
+    background: var(--surface-plaque, var(--ink-2));
+    box-shadow: var(--bevel-card, inset 0 1px 0 rgb(238 233 218 / 0.06), inset 0 -1px 0 rgb(0 0 0 / 0.3));
+}
+.record-page-frame .prerequisite-groups header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.75rem;
+    color: var(--bone-2);
+    font-size: 0.875rem;
+}
+.record-page-frame .upgrade-groups h3 {
+    margin-bottom: 0.75rem;
+    font-family: var(--f-display);
+    font-size: 1.35rem;
+}
+.record-page-frame .upgrade-groups ol {
+    display: grid;
+    gap: 1rem;
+    padding: 0;
+    list-style: none;
+}
+.record-page-frame .upgrade-groups li + li {
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+}
+.record-page-frame .upgrade-groups li > span {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+}

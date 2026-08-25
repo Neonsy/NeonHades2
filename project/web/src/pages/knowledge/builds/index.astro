@@ -1,0 +1,336 @@
+---
+import RatingMark from '../../../components/RatingMark.astro';
+import SubjectArtwork from '../../../components/SubjectArtwork.astro';
+import { getRecordSubjectArt } from '../../../lib/subject-art';
+import ContentLayout from '../../../layouts/ContentLayout.astro';
+import {
+    getFieldBySuffix,
+    getPublication,
+    getRecordName,
+    getRecord,
+    recordHref,
+    slugify,
+    type JsonValue,
+    type PublicationRecord,
+} from '../../../lib/publication';
+import { cleanReaderText, isObject, isReference } from '../../../lib/presentation';
+import { getSteamPatch } from '../../../lib/steam-patches';
+
+type AspectSummary = {
+    guide: PublicationRecord;
+    name: string;
+    rating: string;
+    reason: string;
+    limitation: string;
+    difficulty: number;
+};
+
+const publication = getPublication();
+const steamPatch = getSteamPatch(publication.source.steamBuildId);
+const aspectIncantation = publication.records.find(
+    (record) => record.key === 'mechanics/incantation:WorldUpgradeWeaponUpgradeSystem'
+);
+if (!aspectIncantation) throw new Error('Aspect overview requires the published Aspects of Night and Darkness record.');
+const weaponUnlockOrder = [
+    "Witch's Staff",
+    'Sister Blades',
+    'Umbral Flames',
+    'Moonstone Axe',
+    'Argent Skull',
+    'Black Coat',
+] as const;
+const weaponUnlockPosition = new Map<string, number>(weaponUnlockOrder.map((name, index) => [name, index]));
+const aspectGuides = publication.records.filter((record) => record.recordType === 'editorial/aspect-guide');
+const byId = new Map(aspectGuides.map((record) => [record.id, record]));
+const summaryFor = (guide: PublicationRecord): AspectSummary => {
+    const ranks = getFieldBySuffix<JsonValue>(guide, 'rank-evaluations');
+    const shape = getFieldBySuffix<JsonValue>(guide, 'strengths-weaknesses');
+    const overallReason = isObject(ranks) && typeof ranks.overallReason === 'string' ? ranks.overallReason : '';
+    const overallLimitation =
+        isObject(ranks) && typeof ranks.overallLimitation === 'string' ? ranks.overallLimitation : '';
+    return {
+        guide,
+        name: getRecordName(guide),
+        rating: isObject(ranks) && typeof ranks.overallRating === 'string' ? ranks.overallRating : '',
+        reason: cleanReaderText(overallReason),
+        limitation: cleanReaderText(overallLimitation),
+        difficulty: isObject(shape) && typeof shape.beginnerDifficulty === 'number' ? shape.beginnerDifficulty : 0,
+    };
+};
+const weapons = publication.records
+    .filter((record) => record.recordType === 'editorial/weapon-guide')
+    .map((guide) => {
+        const subjects = getFieldBySuffix<JsonValue>(guide, 'subject-aspects');
+        const aspectRefs =
+            isObject(subjects) && Array.isArray(subjects.aspects) ? subjects.aspects.filter(isReference) : [];
+        return {
+            guide,
+            name: getRecordName(guide),
+            aspects: aspectRefs.flatMap((reference) => {
+                const aspect = byId.get(reference.id);
+                return aspect ? [summaryFor(aspect)] : [];
+            }),
+        };
+    })
+    .sort((a, b) => {
+        const aPosition = weaponUnlockPosition.get(a.name);
+        const bPosition = weaponUnlockPosition.get(b.name);
+        if (aPosition === undefined || bPosition === undefined) {
+            throw new Error(`Missing public weapon unlock order for ${aPosition === undefined ? a.name : b.name}.`);
+        }
+        return aPosition - bPosition;
+    });
+const difficultyLabel = (difficulty: number): string =>
+    difficulty <= 2 ? 'Easy to learn' : difficulty === 3 ? 'Moderate learning demand' : 'High learning demand';
+const totalAspects = weapons.reduce((count, weapon) => count + weapon.aspects.length, 0);
+---
+
+<ContentLayout
+    title='Aspect builds'
+    documentTitle={`Hades 2 Builds (${steamPatch.releasedOn.slice(0, 4)}): Every Weapon & Aspect`}
+    description='Hades 2 builds for post-v1.0: choose a weapon aspect, then follow a Strongest or Safest plan with Boons, Arcana, Hammers, Keepsakes, Familiars and Hexes.'
+    steamBuildId={publication.source.steamBuildId}
+    breadcrumbs={[
+        { name: 'Home', href: '/' },
+        { name: 'Knowledge', href: '/knowledge/' },
+        { name: 'Aspect builds', href: '/knowledge/builds/' },
+    ]}
+    surface='builds'>
+    <header class='builds-workshop pagehead'>
+        <div class='builds-workshop-copy'>
+            <h1>Hades II Weapon Builds</h1>
+            <p class='lead'>Choose an aspect, then follow its combat sequence and build.</p>
+        </div>
+        <figure
+            class='builds-workshop-art'
+            aria-label='A witchcraft workbench prepared with the Nocturnal Arms, Arcana, and Keepsakes'>
+            <img
+                src='/art/scenes/build-workbench.svg'
+                alt=''
+                width='1100'
+                height='860'
+                loading='eager'
+                fetchpriority='high'
+                decoding='async'
+            />
+            <figcaption>Weapon, opening Boon, then every support system.</figcaption>
+        </figure>
+    </header>
+
+    <nav class='build-weapon-picks toolbar' aria-label='Choose a weapon'>
+        <div class='toolbar-row'>
+            {
+                weapons.map((weapon, index) => (
+                    <a class='toggle' href={`#${slugify(weapon.name)}`} data-weapon-jump={slugify(weapon.name)}>
+                        <span>{String(index + 1).padStart(2, '0')}</span>
+                        {weapon.name}
+                    </a>
+                ))
+            }
+        </div>
+        <div class='toolbar-row build-filter-row'>
+            <div class='seg build-quick-filters' role='group' aria-label='Filter aspects'>
+                <button type='button' data-aspect-filter='all' aria-pressed='true'>All {totalAspects}</button>
+                <button type='button' data-aspect-filter='top-rated' aria-pressed='false'>S and A rated</button>
+                <button type='button' data-aspect-filter='easy' aria-pressed='false'>Easy to learn</button>
+            </div>
+            <p class='build-filter-status' data-aspect-filter-status aria-live='polite' hidden></p>
+        </div>
+    </nav>
+
+    <div class='weapon-lines'>
+        {
+            weapons.map((weapon) => (
+                <section id={slugify(weapon.name)} class='weapon-line reveal'>
+                    <header class='sticky-head'>
+                        <SubjectArtwork subject={getRecordSubjectArt(weapon.guide)} size='row' />
+                        <div>
+                            <h2>{weapon.name}</h2>
+                        </div>
+                    </header>
+                    <ol class='aspect-catalogue'>
+                        {weapon.aspects.map((aspect) => (
+                            <li
+                                data-aspect-item
+                                data-rating={aspect.rating}
+                                data-difficulty={aspect.difficulty > 0 ? String(aspect.difficulty) : undefined}>
+                                <a class='aspect-card' href={recordHref(aspect.guide)}>
+                                    <SubjectArtwork
+                                        subject={getRecordSubjectArt(
+                                            getRecord(`mechanics/weapon-aspect:${aspect.guide.id}`) ?? aspect.guide
+                                        )}
+                                        size='row'
+                                    />
+                                    <span class='aspect-copy'>
+                                        <strong>{aspect.name}</strong>
+                                        {aspect.difficulty > 0 && (
+                                            <small class='aspect-card-meta'>{difficultyLabel(aspect.difficulty)}</small>
+                                        )}
+                                    </span>
+                                    {aspect.rating && <RatingMark rating={aspect.rating} size='sm' />}
+                                </a>
+                            </li>
+                        ))}
+                    </ol>
+                    <details class='weapon-comparison'>
+                        <summary>
+                            Compare the weapon's aspects by attack pattern, consistency, and learning demand.
+                        </summary>
+                        <ol>
+                            {weapon.aspects.map((aspect) => (
+                                <li>
+                                    <a href={recordHref(aspect.guide)}>
+                                        <strong>{aspect.name}</strong>
+                                        <span>{aspect.reason}</span>
+                                        {aspect.limitation && <small>{aspect.limitation}</small>}
+                                        {aspect.difficulty > 0 && (
+                                            <small class='aspect-learning-demand'>
+                                                {difficultyLabel(aspect.difficulty)}
+                                            </small>
+                                        )}
+                                    </a>
+                                </li>
+                            ))}
+                        </ol>
+                    </details>
+                </section>
+            ))
+        }
+    </div>
+
+    <section class='build-method-section sec reveal'>
+        <ol class='build-method sequence' aria-label='Read a build in this order'>
+            <li>
+                <span>01</span><strong>Learn the attack pattern</strong><small
+                    >Know which move deals damage and which action creates safety.</small
+                >
+            </li>
+            <li>
+                <span>02</span><strong>Choose the main damage Boon</strong><small
+                    >Strengthen the move you use most and answer any Magick requirement.</small
+                >
+            </li>
+            <li>
+                <span>03</span><strong>Protect it</strong><small
+                    >Add Arcana, Keepsake, Familiar, Hex, and route choices that preserve the plan.</small
+                >
+            </li>
+        </ol>
+    </section>
+
+    <section class='aspect-unlock-overview' aria-labelledby='aspect-unlock-overview-title'>
+        <header>
+            <h2 id='aspect-unlock-overview-title'>Reach the aspect tier you need.</h2>
+        </header>
+        <div>
+            <article><strong>Starting</strong><p>Each weapon begins with its Aspect of Melinoë.</p></article>
+            <article>
+                <strong>Standard</strong><p>
+                    Brew Aspects of Night and Darkness, then forge Rank I at the Silver Pool.
+                </p>
+            </article>
+            <article>
+                <strong>Hidden</strong><p>
+                    Forge the three standard aspects, rank a non-Melinoë aspect to V, then obtain its Waking Phrase.
+                </p>
+            </article>
+        </div>
+        <a href={recordHref(aspectIncantation)}>See the Incantation trigger, cost, and effect</a>
+    </section>
+
+    <script>
+        type AspectFilterMode = 'all' | 'top-rated' | 'easy';
+        const filterButtons = [...document.querySelectorAll<HTMLButtonElement>('[data-aspect-filter]')];
+        const filterStatus = document.querySelector<HTMLElement>('[data-aspect-filter-status]');
+        const weaponLines = [...document.querySelectorAll<HTMLElement>('.weapon-line')];
+        const jumpLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-weapon-jump]')];
+        const allItems = [...document.querySelectorAll<HTMLElement>('.aspect-catalogue > li[data-aspect-item]')];
+        const totalCount = allItems.length;
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let activeFilter: AspectFilterMode = 'all';
+
+        const matchesFilter = (item: HTMLElement, mode: AspectFilterMode): boolean => {
+            if (mode === 'all') {
+                return true;
+            }
+            if (mode === 'top-rated') {
+                const rating = item.dataset.rating ?? '';
+                return rating === 'S' || rating === 'A';
+            }
+            const difficulty = Number(item.dataset.difficulty ?? '0');
+            return difficulty > 0 && difficulty <= 2;
+        };
+
+        const applyFilter = (mode: AspectFilterMode): void => {
+            activeFilter = mode;
+            filterButtons.forEach((button) => {
+                button.setAttribute('aria-pressed', String(button.dataset.aspectFilter === mode));
+            });
+            let visibleAspects = 0;
+            let visibleWeapons = 0;
+            weaponLines.forEach((section) => {
+                const items = [...section.querySelectorAll<HTMLElement>('.aspect-catalogue > li[data-aspect-item]')];
+                let sectionMatches = 0;
+                items.forEach((item) => {
+                    const matched = matchesFilter(item, mode);
+                    item.hidden = !matched;
+                    if (matched) {
+                        sectionMatches += 1;
+                    }
+                });
+                const hasMatches = sectionMatches > 0;
+                section.hidden = !hasMatches;
+                if (hasMatches) {
+                    section.classList.add('in');
+                    section.style.removeProperty('opacity');
+                    visibleWeapons += 1;
+                    visibleAspects += sectionMatches;
+                }
+            });
+            if (filterStatus) {
+                if (mode === 'all') {
+                    filterStatus.hidden = true;
+                    filterStatus.textContent = '';
+                } else {
+                    const weaponWord = visibleWeapons === 1 ? 'weapon' : 'weapons';
+                    filterStatus.textContent = `Showing ${visibleAspects} of ${totalCount} aspects across ${visibleWeapons} ${weaponWord}`;
+                    filterStatus.hidden = false;
+                }
+            }
+            document.dispatchEvent(new Event('shell:refresh'));
+        };
+
+        filterButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const next = button.dataset.aspectFilter;
+                if (next === 'all' || next === 'top-rated' || next === 'easy') {
+                    applyFilter(next);
+                }
+            });
+        });
+
+        jumpLinks.forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                    return;
+                }
+                const targetId = link.dataset.weaponJump;
+                if (!targetId) {
+                    return;
+                }
+                const target = document.getElementById(targetId);
+                if (!target) {
+                    return;
+                }
+                if (activeFilter !== 'all' && target.hidden) {
+                    event.preventDefault();
+                    applyFilter('all');
+                    if (window.location.hash !== `#${targetId}`) {
+                        history.pushState(null, '', `#${targetId}`);
+                    }
+                    target.scrollIntoView({ behavior: reducedMotion.matches ? 'instant' : 'smooth' });
+                }
+            });
+        });
+    </script>
+</ContentLayout>

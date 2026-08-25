@@ -1,0 +1,196 @@
+---
+import { getPublication } from '../lib/publication';
+import {
+    absoluteUrl,
+    descriptionForMetadata,
+    safeJsonLd,
+    socialImageFor,
+    type Breadcrumb,
+    type SeoPageType,
+} from '../lib/seo';
+import { getSteamPatch } from '../lib/steam-patches';
+
+type Props = {
+    title: string;
+    description: string;
+    breadcrumbs: Breadcrumb[];
+    robots: string;
+    pageType?: SeoPageType;
+    datePublished?: string;
+    dateModified?: string;
+};
+
+const { title, description, breadcrumbs, robots, pageType, datePublished, dateModified } = Astro.props;
+const site = Astro.site;
+if (!site) {
+    throw new Error('Astro.site is required for public metadata.');
+}
+
+const isNoindex = /\bnoindex\b/iu.test(robots);
+const canonicalUrl = absoluteUrl(Astro.url.pathname, site);
+const siteUrl = absoluteUrl('/', site);
+const socialImage = socialImageFor();
+const socialImageUrl = absoluteUrl(socialImage.path, site);
+const logoUrl = absoluteUrl('/icon-512.png', site);
+const metadataDescription = descriptionForMetadata(description);
+const steamPatch = getSteamPatch(getPublication().source.steamBuildId);
+const resolvedDatePublished = datePublished ?? steamPatch.releasedOn;
+const resolvedDateModified = dateModified ?? resolvedDatePublished;
+
+function inferPageType(pathname: string): SeoPageType {
+    if (pathname === '/') {
+        return 'WebPage';
+    }
+    if (pathname.startsWith('/knowledge/records/')) {
+        return 'ItemPage';
+    }
+    if (
+        pathname === '/guide/' ||
+        pathname === '/knowledge/' ||
+        pathname === '/knowledge/builds/' ||
+        pathname === '/knowledge/tier-lists/'
+    ) {
+        return 'CollectionPage';
+    }
+    if (
+        pathname.startsWith('/guide/') ||
+        pathname.startsWith('/knowledge/builds/') ||
+        pathname.startsWith('/knowledge/tier-lists/')
+    ) {
+        return 'Article';
+    }
+    if (pathname.startsWith('/knowledge/')) {
+        return 'CollectionPage';
+    }
+    return 'WebPage';
+}
+
+const resolvedPageType: SeoPageType = pageType ?? inferPageType(Astro.url.pathname);
+const organizationId = `${siteUrl}#organization`;
+const websiteId = `${siteUrl}#website`;
+const webPageId = `${canonicalUrl}#webpage`;
+const breadcrumbId = `${canonicalUrl}#breadcrumb`;
+const articleId = `${canonicalUrl}#article`;
+const hasBreadcrumbs = breadcrumbs.length >= 2;
+const primaryImageObject = {
+    '@type': 'ImageObject',
+    url: socialImageUrl,
+    contentUrl: socialImageUrl,
+    width: socialImage.width,
+    height: socialImage.height,
+    caption: socialImage.alt,
+};
+const siteDescription =
+    Astro.url.pathname === '/'
+        ? metadataDescription
+        : `Hades 2 guides for the full release: walkthrough, builds, tier lists and unlocks. Verified against ${steamPatch.name}.`;
+
+const structuredData = isNoindex
+    ? null
+    : {
+          '@context': 'https://schema.org',
+          '@graph': [
+              {
+                  '@type': 'Organization',
+                  '@id': organizationId,
+                  name: 'NeonHades2',
+                  url: siteUrl,
+                  logo: {
+                      '@type': 'ImageObject',
+                      url: logoUrl,
+                      contentUrl: logoUrl,
+                      width: 512,
+                      height: 512,
+                  },
+              },
+              {
+                  '@type': 'WebSite',
+                  '@id': websiteId,
+                  url: siteUrl,
+                  name: 'NeonHades2',
+                  alternateName: 'NH2',
+                  description: siteDescription,
+                  inLanguage: 'en',
+                  publisher: { '@id': organizationId },
+              },
+              {
+                  '@type': resolvedPageType === 'Article' ? 'WebPage' : resolvedPageType,
+                  '@id': webPageId,
+                  url: canonicalUrl,
+                  name: title,
+                  description: metadataDescription,
+                  inLanguage: 'en',
+                  datePublished: resolvedDatePublished,
+                  dateModified: resolvedDateModified,
+                  isPartOf: { '@id': websiteId },
+                  primaryImageOfPage: primaryImageObject,
+                  ...(hasBreadcrumbs ? { breadcrumb: { '@id': breadcrumbId } } : {}),
+                  ...(resolvedPageType === 'Article' ? { mainEntity: { '@id': articleId } } : {}),
+              },
+              ...(resolvedPageType === 'Article'
+                  ? [
+                        {
+                            '@type': 'Article',
+                            '@id': articleId,
+                            headline: title,
+                            description: metadataDescription,
+                            url: canonicalUrl,
+                            inLanguage: 'en',
+                            datePublished: resolvedDatePublished,
+                            dateModified: resolvedDateModified,
+                            image: primaryImageObject,
+                            author: { '@id': organizationId },
+                            publisher: { '@id': organizationId },
+                            mainEntityOfPage: { '@id': webPageId },
+                        },
+                    ]
+                  : []),
+              ...(hasBreadcrumbs
+                  ? [
+                        {
+                            '@type': 'BreadcrumbList',
+                            '@id': breadcrumbId,
+                            itemListElement: breadcrumbs.map((item, index) => ({
+                                '@type': 'ListItem',
+                                position: index + 1,
+                                name: item.name,
+                                item: absoluteUrl(item.href, site),
+                            })),
+                        },
+                    ]
+                  : []),
+          ],
+      };
+---
+
+<meta name='generator' content={Astro.generator} />
+<meta name='description' content={metadataDescription} />
+<meta name='application-name' content='NeonHades2' />
+<meta name='robots' content={robots} />
+<meta name='theme-color' content='#0b1314' />
+{!isNoindex && <link rel='canonical' href={canonicalUrl} />}
+<link rel='sitemap' href='/sitemap-index.xml' />
+<link rel='icon' href='/favicon.ico' sizes='32x32' />
+<link rel='icon' type='image/png' sizes='192x192' href='/icon-192.png' />
+<link rel='icon' type='image/svg+xml' sizes='any' href='/favicon.svg' />
+<link rel='apple-touch-icon' href='/apple-touch-icon.png' />
+<link rel='manifest' href='/site.webmanifest' />
+<meta property='og:type' content={resolvedPageType === 'Article' ? 'article' : 'website'} />
+<meta property='og:site_name' content='NeonHades2' />
+<meta property='og:locale' content='en_US' />
+<meta property='og:title' content={title} />
+<meta property='og:description' content={metadataDescription} />
+{!isNoindex && <meta property='og:url' content={canonicalUrl} />}
+<meta property='og:image' content={socialImageUrl} />
+<meta property='og:image:secure_url' content={socialImageUrl} />
+<meta property='og:image:type' content={socialImage.type} />
+<meta property='og:image:width' content={socialImage.width.toString()} />
+<meta property='og:image:height' content={socialImage.height.toString()} />
+<meta property='og:image:alt' content={socialImage.alt} />
+<meta name='twitter:card' content='summary_large_image' />
+<meta name='twitter:title' content={title} />
+<meta name='twitter:description' content={metadataDescription} />
+<meta name='twitter:image' content={socialImageUrl} />
+<meta name='twitter:image:alt' content={socialImage.alt} />
+{structuredData && <script is:inline type='application/ld+json' set:html={safeJsonLd(structuredData)} />}
+<title>{title}</title>

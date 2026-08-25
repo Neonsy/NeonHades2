@@ -1,0 +1,8 @@
+---
+import SubjectArtwork from '../SubjectArtwork.astro';
+import type { SubjectArt } from '../../lib/subject-art';
+type Props = { subject: SubjectArt };
+const { subject } = Astro.props;
+---
+
+<SubjectArtwork subject={subject} size='portrait' class='portrait portrait-lg collection-portrait' />

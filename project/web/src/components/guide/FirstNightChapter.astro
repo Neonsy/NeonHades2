@@ -1,0 +1,158 @@
+---
+import type { GuideChapter } from '../../content/guide';
+import RecordLink from '../RecordLink.astro';
+import SubjectArtwork from '../SubjectArtwork.astro';
+import { getRecord } from '../../lib/publication';
+import { getRecordSubjectArt, requireSubjectArt } from '../../lib/subject-art';
+import ChapterTerms from './ChapterTerms.astro';
+import ChapterActionPlan from './ChapterActionPlan.astro';
+import GuideLinks from './GuideLinks.astro';
+
+type Props = { chapter: GuideChapter };
+const { chapter } = Astro.props;
+const nova = chapter.loadout?.items[0];
+const loop = chapter.loadout?.items[1];
+const door = chapter.loadout?.items[2];
+const apollo = getRecord('mechanics/god:ApolloUpgrade');
+if (!apollo) throw new Error('The first-night guide requires the published Apollo record.');
+const apolloArt = getRecordSubjectArt(apollo);
+const ashesArt = requireSubjectArt('Ashes');
+const heartArt = requireSubjectArt('Centaur Heart');
+---
+
+<div class='proof-chapter first-night'>
+    <ChapterActionPlan chapter={chapter} />
+
+    <ChapterTerms terms={chapter.terms} />
+    <section id='nova-strike' class='night-opening reveal' aria-labelledby='night-opening-title'>
+        <SubjectArtwork subject={apolloArt} size='stage' feather />
+        <div>
+            <h2 id='night-opening-title'>Choose Nova Strike</h2>
+            <p>{chapter.why}</p>
+            {
+                nova && (
+                    <div class='night-opening-detail'>
+                        <strong>{nova.value}</strong>
+                        <span>{nova.reason}</span>
+                        {nova.references?.map((reference) => (
+                            <RecordLink reference={reference} />
+                        ))}
+                    </div>
+                )
+            }
+        </div>
+    </section>
+
+    <section id='safe-sequence' class='combat-constellation reveal' aria-labelledby='combat-loop-title'>
+        <header>
+            <h2 id='combat-loop-title'>Practice one safe sequence</h2>
+            <p>{loop?.reason}</p>
+        </header>
+        <ol>
+            <li>
+                <span class='combat-glyph cast-glyph' aria-hidden='true'>
+                    <svg viewBox='0 0 32 32' focusable='false'>
+                        <circle class='glyph-halo' cx='16' cy='16' r='11.5'></circle>
+                        <circle class='glyph-sigil' cx='16' cy='16' r='7.25'></circle>
+                        <path class='glyph-accent' d='M16 2.5v3.5M16 26v3.5M2.5 16h3.5M26 16h3.5'></path>
+                        <circle class='glyph-core' cx='16' cy='16' r='2.1'></circle>
+                    </svg>
+                </span>
+                <strong>Cast</strong>
+                <p>Hold the closest normal enemies in place.</p>
+            </li>
+            <li>
+                <span class='combat-glyph attack-glyph' aria-hidden='true'>
+                    <svg viewBox='0 0 32 32' focusable='false'>
+                        <path class='glyph-arc' d='M7.5 23.5A12 12 0 0 1 24 8.2a9.6 9.6 0 0 0-11.2 14.1Z'></path>
+                        <path class='glyph-slash' d='M7 24.5C11 14 17.5 9.5 25.5 7.5'></path>
+                        <path class='glyph-spark' d='M23.5 5.5l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1Z'></path>
+                    </svg>
+                </span>
+                <strong>Attack twice</strong>
+                <p>Use Nova Strike during the opening you created.</p>
+            </li>
+            <li>
+                <span class='combat-glyph sprint-glyph' aria-hidden='true'>
+                    <svg viewBox='0 0 32 32' focusable='false'>
+                        <path class='glyph-trail-back' d='M5 11.5c5.5 0 9.5-2.5 14-2.5 2.6 0 4.5 1.1 5.5 2.4'></path>
+                        <path class='glyph-trail-main' d='M4 16.5c6.5 0 11.5-2 17-2h5'></path>
+                        <path class='glyph-trail-low' d='M7.5 21.5c5 0 8.5-1.5 13-1.5 1.8 0 3.2.5 4.2 1.2'></path>
+                        <path class='glyph-chevron' d='M22 10.5l5 4-5 4'></path>
+                    </svg>
+                </span>
+                <strong>Sprint out</strong>
+                <p>Leave before the enemies recover and turn toward you.</p>
+            </li>
+        </ol>
+    </section>
+
+    <section id='next-door' class='door-reading reveal' aria-labelledby='door-reading-title'>
+        <div class='door-reading-copy'>
+            <h2 id='door-reading-title'>Let the next door solve the next problem</h2>
+            <p>{door?.reason}</p>
+        </div>
+        <div class='door-choices'>
+            <article class='ash-door'>
+                <SubjectArtwork subject={ashesArt} size='row' />
+                <h3>Ashes</h3>
+                <p>Take them while your Life is comfortable. Ashes return with you after the night.</p>
+            </article>
+            <article class='heart-door'>
+                <SubjectArtwork subject={heartArt} size='row' />
+                <h3>Centaur Heart</h3>
+                <p>Take it when ordinary rooms are already draining you. It adds Life for this night.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id='room-by-room' class='first-night-steps reveal' aria-labelledby='first-night-steps-title'>
+        <header>
+            <h2 id='first-night-steps-title'>Room by room</h2>
+            <p>{chapter.entry}</p>
+        </header>
+        <ol class='reader-steps'>
+            {
+                chapter.steps.map((step, index) => (
+                    <li id={`room-by-room-step-${index + 1}`}>
+                        <div>
+                            <h3>{step.title}</h3>
+                            <p>{step.body}</p>
+                            {step.references && (
+                                <div class='chapter-links'>
+                                    {step.references.map((reference) => (
+                                        <RecordLink reference={reference} />
+                                    ))}
+                                </div>
+                            )}
+                            <GuideLinks links={step.links} />
+                        </div>
+                    </li>
+                ))
+            }
+        </ol>
+    </section>
+
+    {
+        chapter.choices && (
+            <section id='run-does-not-cooperate' class='night-decisions reveal' aria-labelledby='night-decisions-title'>
+                <h2 id='night-decisions-title'>When the run does not cooperate</h2>
+                <div>
+                    {chapter.choices.map((choice) => (
+                        <article>
+                            <h3>{choice.situation}</h3>
+                            <strong>{choice.choice}</strong>
+                            <p>{choice.reason}</p>
+                        </article>
+                    ))}
+                </div>
+                <div class='night-fallback callout'>
+                    <div>
+                        <p>{chapter.fallback}</p>
+                        <GuideLinks links={chapter.fallbackLinks} />
+                    </div>
+                </div>
+            </section>
+        )
+    }
+</div>

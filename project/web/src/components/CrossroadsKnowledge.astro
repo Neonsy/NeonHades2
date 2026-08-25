@@ -1,0 +1,320 @@
+---
+import { crossroadsKnowledge } from '../content/crossroads';
+import { guideFacts } from '../content/guide-facts';
+import { getCollectionSubjectArt } from '../lib/subject-art';
+import SubjectArtwork from './SubjectArtwork.astro';
+
+const returnPhases = [
+    {
+        id: 'first-return',
+        label: 'First return',
+        title: 'Use the open hub systems and leave the Cauldron alone',
+        summary:
+            'The Altar and Silver Pool are available. The Cauldron is still being purified and opens only after the second night.',
+        tasks: crossroadsKnowledge.firstReturnChecklist,
+    },
+    {
+        id: 'later-returns',
+        label: 'Second return and later',
+        title: 'Add the Cauldron to the complete return circuit',
+        summary:
+            'From the second return onward, process conversations before checking recipes, permanent upgrades, and the next-night target.',
+        tasks: crossroadsKnowledge.laterReturnChecklist,
+    },
+] as const;
+
+// Each stop carries the artwork of the collection that explains it.
+const stopCollections: Readonly<Record<string, string>> = {
+    Cauldron: 'incantations',
+    'Altar of Ashes': 'arcana',
+    'Silver Pool': 'weapons',
+    'Keepsake cabinet and gifts': 'keepsakes',
+    'Wretched Broker': 'resources',
+    'Garden and Fated List': 'prophecies',
+    'Training Grounds': 'builds',
+};
+const stopArt = (title: string) => {
+    const collection = stopCollections[title];
+    if (!collection) throw new Error(`Crossroads stop has no collection artwork: ${title}`);
+    return getCollectionSubjectArt(collection);
+};
+---
+
+<div class='crossroads-knowledge'>
+    <section class='sec crossroads-circuit' aria-labelledby='crossroads-return-title'>
+        <header class='sec-head'>
+            <div>
+                <h2 id='crossroads-return-title'>Use the circuit your return has opened</h2>
+                <p>
+                    The first return and the second return do not offer the same systems. Follow the matching circuit,
+                    process new information first, then leave with one purpose for the next night.
+                </p>
+            </div>
+        </header>
+
+        {
+            returnPhases.map((phase) => (
+                <section class='crossroads-phase' aria-labelledby={`crossroads-${phase.id}-title`}>
+                    <header>
+                        <h3 id={`crossroads-${phase.id}-title`}>{phase.label}</h3>
+                        <p>
+                            <strong>{phase.title}.</strong> {phase.summary}
+                        </p>
+                    </header>
+                    <ol class='ledger crossroads-steps'>
+                        {phase.tasks.map((task, index) => (
+                            <li>
+                                <span class='crossroads-step-mark' aria-hidden='true'>
+                                    {index + 1}
+                                </span>
+                                <div class='crossroads-entry'>
+                                    <h4>{task.title}</h4>
+                                    <p>{task.body}</p>
+                                    {task.links && (
+                                        <nav aria-label={`${task.title} references`}>
+                                            {task.links.map((link) => (
+                                                <a href={link.href}>
+                                                    {link.label}
+                                                    <i class='ph ph-arrow-right' aria-hidden='true' />
+                                                </a>
+                                            ))}
+                                        </nav>
+                                    )}
+                                </div>
+                            </li>
+                        ))}
+                    </ol>
+                </section>
+            ))
+        }
+
+        <aside class='callout crossroads-reveal-note' aria-labelledby='crossroads-reveal-title'>
+            <div>
+                <h3 id='crossroads-reveal-title'>
+                    <i class='ph ph-magic-wand' aria-hidden='true'></i>
+                    Why a Cauldron recipe may be missing
+                </h3>
+                <p>The Cauldron first becomes usable on the second return.</p>
+                <p>{guideFacts.incantations.revealPolicy}</p>
+                <p>
+                    Talk to newly available characters after each return. Conversations and recipes are conditional, so
+                    a missing next step can mean another run, encounter, or conversation is required.
+                </p>
+            </div>
+        </aside>
+    </section>
+
+    <section class='sec crossroads-services' aria-labelledby='crossroads-services-title'>
+        <header class='sec-head'>
+            <h2 id='crossroads-services-title'>Know what each stop is for</h2>
+        </header>
+        <ul class='ledger crossroads-stops'>
+            {
+                crossroadsKnowledge.services.map((service) => (
+                    <li>
+                        <SubjectArtwork subject={stopArt(service.title)} size='row' class='row-art' />
+                        <div class='crossroads-entry'>
+                            <div class='crossroads-stop-head'>
+                                <h3>{service.title}</h3>
+                                <span class='chip'>{service.when}</span>
+                            </div>
+                            <p>{service.body}</p>
+                            <nav aria-label={`${service.title} references`}>
+                                {service.links.map((link) => (
+                                    <a href={link.href}>
+                                        {link.label}
+                                        <i class='ph ph-arrow-right' aria-hidden='true' />
+                                    </a>
+                                ))}
+                            </nav>
+                        </div>
+                    </li>
+                ))
+            }
+        </ul>
+
+        <aside class='callout crossroads-pinning' aria-labelledby='crossroads-pinning-title'>
+            <div>
+                <h3 id='crossroads-pinning-title'>
+                    <i class='ph ph-map-trifold' aria-hidden='true'></i>
+                    What Forget-Me-Not means on a door
+                </h3>
+                <p>
+                    After unlocking Forget-Me-Not, pin an unfinished purchase. A small Forget-Me-Not symbol can appear
+                    on a visible reward door when that room advertises, or can yield, a resource still needed by a
+                    pinned non-Boon purchase. It is a lead, not a guarantee. Some resource sources are not marked.
+                </p>
+                <a href='/knowledge/records/incantations/forget-me-not/'>
+                    See Forget-Me-Not requirements
+                    <i class='ph ph-arrow-right' aria-hidden='true'></i>
+                </a>
+            </div>
+        </aside>
+    </section>
+</div>
+
+<style is:inline>
+    .crossroads-phase {
+        margin-top: 2.25rem;
+    }
+
+    .crossroads-phase > header {
+        display: grid;
+        gap: 0.4rem;
+        margin-bottom: 1rem;
+    }
+
+    .crossroads-phase h3 {
+        color: var(--bone);
+        font-family: var(--f-display);
+        font-size: 1.6rem;
+        line-height: 1.1;
+    }
+
+    .crossroads-phase > header p {
+        max-width: 62ch;
+        color: var(--bone-2);
+    }
+
+    .crossroads-phase > header strong {
+        color: var(--bone);
+    }
+
+    .crossroads-steps {
+        --ledger-cols: 2.5rem minmax(0, 1fr);
+    }
+
+    .crossroads-knowledge .crossroads-stops {
+        --ledger-cols: 3.25rem minmax(0, 1fr);
+        border-top: 0;
+    }
+
+    .crossroads-knowledge .ledger > li {
+        align-items: start;
+        padding-block: 1rem;
+    }
+
+    .crossroads-step-mark {
+        display: grid;
+        place-items: center;
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: var(--radius);
+        background: rgb(8 15 16 / 0.5);
+        box-shadow: inset 0 0 0 1px var(--line-2);
+        color: var(--brass);
+        font-family: var(--f-display);
+        font-size: 1.25rem;
+        font-variant-numeric: lining-nums tabular-nums;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    .crossroads-entry {
+        display: grid;
+        gap: 0.35rem;
+        min-width: 0;
+    }
+
+    .crossroads-entry h4 {
+        color: var(--bone);
+        font-size: 1.0625rem;
+    }
+
+    .crossroads-entry p {
+        max-width: 62ch;
+        color: var(--bone-2);
+        font-size: 0.9375rem;
+        line-height: 1.5;
+        text-wrap: pretty;
+    }
+
+    .crossroads-stop-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem 0.75rem;
+    }
+
+    .crossroads-stop-head h3 {
+        color: var(--bone);
+        font-family: var(--f-display);
+        font-size: 1.35rem;
+        line-height: 1.15;
+    }
+
+    .crossroads-stop-head .chip {
+        white-space: normal;
+    }
+
+    .crossroads-knowledge nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 0.25rem;
+        margin: 0.15rem calc(-1 * var(--hover-x)) 0;
+    }
+
+    .crossroads-knowledge nav a,
+    .crossroads-pinning a {
+        display: inline-flex;
+        gap: 0.45rem;
+        align-items: center;
+        min-height: 2.5rem;
+        padding: 0.4rem var(--hover-x);
+        border-radius: var(--radius);
+        color: var(--bone);
+        font-size: 0.9375rem;
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-color: var(--line-3);
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.22em;
+        white-space: nowrap;
+    }
+
+    .crossroads-knowledge nav a:hover,
+    .crossroads-pinning a:hover {
+        background: var(--ink-3);
+        color: #fff;
+        text-decoration-color: var(--witch);
+    }
+
+    .crossroads-knowledge .callout {
+        margin-top: 2.25rem;
+    }
+
+    .crossroads-knowledge .callout h3 {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+        margin-bottom: 0.5rem;
+        color: var(--bone);
+        font-family: var(--f-display);
+        font-size: 1.35rem;
+        line-height: 1.15;
+    }
+
+    .crossroads-knowledge .callout h3 > i {
+        color: var(--brass);
+        font-size: 1.25rem;
+    }
+
+    .crossroads-knowledge .callout p {
+        max-width: 62ch;
+    }
+
+    .crossroads-knowledge .callout p + p {
+        margin-top: 0.6rem;
+    }
+
+    .crossroads-pinning a {
+        margin: 0.4rem calc(-1 * var(--hover-x)) 0;
+    }
+
+    @media (max-width: 30rem) {
+        .crossroads-knowledge nav a,
+        .crossroads-pinning a {
+            white-space: normal;
+        }
+    }
+</style>

@@ -1,0 +1,105 @@
+---
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import SiteSpine from '../components/SiteSpine.astro';
+import BaseLayout from './BaseLayout.astro';
+import { titleForMetadata, type Breadcrumb, type SeoPageType } from '../lib/seo';
+
+type Props = {
+    title: string;
+    documentTitle?: string;
+    description: string;
+    steamBuildId?: string;
+    surface?: string;
+    breadcrumbs?: Breadcrumb[];
+    mainClass?: string;
+    robots?: string;
+    pageType?: SeoPageType;
+    datePublished?: string;
+    dateModified?: string;
+    /** `spine` puts the site tree in a left column from 1101px. `topbar` keeps the top bar at every width. */
+    shell?: 'spine' | 'topbar';
+    /** God colour for the page. Also becomes the wash unless `wash` is given. */
+    accent?: string;
+    /** Colour of the radial wash behind the page head. Defaults to witchfire. */
+    wash?: string;
+};
+
+const {
+    title,
+    documentTitle,
+    description,
+    steamBuildId,
+    surface = 'knowledge',
+    breadcrumbs = [],
+    mainClass,
+    robots,
+    pageType,
+    datePublished,
+    dateModified,
+    shell,
+    accent,
+    wash,
+} = Astro.props;
+const [surfaceDomain = 'knowledge', surfaceVariant = surfaceDomain] = surface.trim().split(/\s+/u);
+const shellMode = shell ?? (surfaceDomain === 'home' ? 'topbar' : 'spine');
+const washColour = wash ?? accent;
+const pageStyle =
+    [accent && `--accent: ${accent}`, washColour && `--wash: ${washColour}`].filter(Boolean).join('; ') || undefined;
+const trail = breadcrumbs.length >= 2 ? breadcrumbs : [{ name: 'Home', href: '/' }];
+---
+
+<BaseLayout
+    title={titleForMetadata(documentTitle ?? title)}
+    description={description}
+    surface={surface}
+    shell={shellMode}
+    breadcrumbs={breadcrumbs}
+    robots={robots}
+    pageType={pageType}
+    datePublished={datePublished}
+    dateModified={dateModified}>
+    <a class='skip-link' href='#main-content'>Skip to the main content</a>
+    <SiteSpine steamBuildId={steamBuildId} />
+    <SiteHeader variant={shellMode} />
+    <div
+        class:list={['page', 'content-shell', `surface-${surfaceDomain}`, `surface-${surfaceVariant}`]}
+        style={pageStyle}>
+        <div class='page-inner'>
+            {
+                shellMode === 'spine' && (
+                    <div class='topline'>
+                        <nav class='crumbs' aria-label='Breadcrumb'>
+                            <ol>
+                                {trail.map((crumb, index) => (
+                                    <li>
+                                        {index === trail.length - 1 && trail.length > 1 ? (
+                                            <span aria-current='page'>{crumb.name}</span>
+                                        ) : (
+                                            <a href={crumb.href}>{crumb.name}</a>
+                                        )}
+                                    </li>
+                                ))}
+                            </ol>
+                        </nav>
+                        <p class='topline-note'>
+                            <span>Independent Hades II guide</span>
+                            <span>Not affiliated with Supergiant Games</span>
+                        </p>
+                    </div>
+                )
+            }
+            <main id='main-content' class:list={['content-main', mainClass]} tabindex='-1'>
+                <slot />
+            </main>
+            <SiteFooter steamBuildId={steamBuildId} />
+        </div>
+    </div>
+    <script>
+        import { startContentRuntime } from '../scripts/content-runtime';
+        import { startShellRuntime } from '../scripts/shell-runtime';
+
+        startShellRuntime();
+        startContentRuntime();
+    </script>
+</BaseLayout>

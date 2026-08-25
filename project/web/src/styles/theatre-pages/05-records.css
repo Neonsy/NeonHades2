@@ -1,0 +1,610 @@
+/* Record heads and reading lanes use the shared shell and fluid root scale. */
+.record-page-frame {
+    --divine-primary: var(--accent, var(--brass));
+    --divine-secondary: var(--violet);
+    min-width: 0;
+}
+.record-page-frame--divine {
+    --divine-primary: var(--domain-accent, var(--accent, var(--brass)));
+    --divine-secondary: var(--domain-accent-soft, var(--violet));
+}
+.record-hero.pagehead {
+    max-width: 58rem;
+    margin-bottom: 2.5rem;
+}
+.record-hero.pagehead > .record-return {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    margin-bottom: 0.5rem;
+}
+.record-hero.pagehead > .plate {
+    grid-column: 1;
+    grid-row: 2;
+    background: color-mix(in srgb, var(--accent) 9%, var(--ink-2));
+}
+.record-page-frame--divine .record-hero.pagehead > .plate.icon {
+    background: linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 84%, var(--ink-2)),
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 18%, var(--ink-1))
+    );
+    box-shadow:
+        inset 0 0 0 1px color-mix(in srgb, var(--domain-accent-soft, var(--accent)) 52%, transparent),
+        0 0 1.6rem color-mix(in srgb, var(--domain-accent, var(--accent)) 28%, transparent),
+        var(--bevel-card, inset 0 1px 0 rgb(238 233 218 / 0.1));
+}
+.record-hero.pagehead > .record-title-block {
+    grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    gap: 0.875rem;
+    min-width: 0;
+}
+.record-hero .plate > .subject-art--hero {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+.record-god-symbol .divine-signature {
+    width: 100%;
+    height: 100%;
+}
+.record-god-symbol {
+    width: 100%;
+    height: 100%;
+}
+.record-god-symbol img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.record-title-block h1 {
+    color: var(--bone);
+    font-size: 3.9rem;
+    overflow-wrap: anywhere;
+}
+.record-heading-context {
+    color: var(--bone-2);
+    font-size: 0.58em;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+.record-title-block > p:not(.eyebrow) {
+    max-width: 52ch;
+    color: var(--bone-2);
+    font-size: 1.25rem;
+    line-height: 1.45;
+    text-wrap: pretty;
+}
+.record-givers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0;
+    font-size: 0.8125rem;
+}
+.record-givers dt {
+    color: var(--bone-3);
+}
+.record-givers dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+    margin: 0;
+}
+.record-givers .record-giver-chip {
+    gap: 0.6rem;
+    padding: 0.25rem 0.85rem;
+    font-size: 0.8125rem;
+    text-decoration: none;
+}
+.record-givers .record-giver-chip:hover,
+.record-depth-link:hover,
+.record-god-card:hover,
+.record-group-link:hover {
+    background: var(--ink-3);
+}
+.record-title-block .meta {
+    margin-top: 0;
+}
+.record-title-block .chip {
+    gap: 0.6rem;
+    white-space: normal;
+}
+.record-element-chip[data-element='air'] {
+    --element-color: var(--elem-air, #c5e6f7);
+}
+.record-element-chip[data-element='earth'] {
+    --element-color: var(--elem-earth, #b79c6d);
+}
+.record-element-chip[data-element='fire'] {
+    --element-color: var(--elem-fire, #ff7c52);
+}
+.record-element-chip[data-element='water'] {
+    --element-color: var(--elem-water, #5ec9f2);
+}
+.record-element-chip[data-element='aether'] {
+    --element-color: var(--elem-aether, #c896ff);
+}
+.record-element-chip {
+    border-color: color-mix(in srgb, var(--element-color, var(--line-2)) 42%, var(--line-2));
+    background: color-mix(in srgb, var(--element-color, var(--ink-2)) 12%, rgb(8 15 16 / 0.72));
+    color: color-mix(in srgb, var(--element-color, var(--bone)) 76%, var(--bone));
+}
+.record-element-chip .element-dot {
+    display: inline-block;
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--element-color, var(--brass));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--element-color, var(--brass)) 26%, transparent);
+}
+.record-backdrop {
+    top: 0;
+    right: 0;
+    width: 33rem;
+    height: auto;
+    overflow: hidden;
+}
+.record-page-frame--divine .record-backdrop {
+    background: radial-gradient(
+        58% 54% at 62% 38%,
+        color-mix(in srgb, var(--domain-accent, var(--accent)) 24%, transparent),
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 28%, transparent) 48%,
+        transparent 74%
+    );
+}
+.record-backdrop .record-conversation {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+}
+.record-backdrop .record-conversation img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: top right;
+    opacity: 0.5;
+}
+.record-backdrop .record-conversation .subject-art__raster-core {
+    position: relative;
+    inset: auto;
+    height: auto;
+}
+.record-reading,
+.record-depth,
+.record-dossier {
+    display: grid;
+    gap: 2.75rem;
+    min-width: 0;
+}
+.record-reading > .sec,
+.record-depth > .sec {
+    margin-top: 0;
+}
+.record-layout--navigation-only {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 46rem;
+}
+.record-layout--navigation-only .record-rail {
+    position: static;
+    max-height: none;
+    overflow: visible;
+}
+.record-field {
+    min-width: 0;
+}
+.record-field > h2 {
+    margin-bottom: 1rem;
+    font-size: 2.15rem;
+}
+.record-field__value,
+.record-field-derived {
+    display: grid;
+    align-content: start;
+    gap: 1rem;
+    min-width: 0;
+}
+.record-field__value > :is(p, ul, ol, dl),
+.record-field-derived > :is(p, ul, ol, dl) {
+    margin: 0;
+}
+.record-field :is(p, li, dd) {
+    color: var(--bone-2);
+    overflow-wrap: anywhere;
+}
+.record-field p {
+    max-width: 66ch;
+}
+.record-field-derived > h2 {
+    margin: 0;
+}
+/*
+ * Two ledger columns, each pairing a label with its complete value. A long value, or a pair left without a partner,
+ * spans both columns so every hairline runs the full width. The section head draws the rule above the facts.
+ */
+.record-facts,
+.reader-facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    margin: 0;
+}
+.reader-facts {
+    border-top: 1px solid var(--line-2);
+}
+.record-facts > .record-fact,
+.reader-facts > div {
+    display: grid;
+    grid-template-columns: 5.25rem minmax(0, 1fr);
+    gap: 0.85rem;
+    padding: 0.875rem 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+.record-facts > .record-fact--wide,
+.reader-facts > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+.record-facts > .record-fact > h3,
+.reader-facts dt {
+    margin: 0;
+    padding-top: 0.15rem;
+    color: var(--bone-3);
+    font-family: var(--f-text);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+.record-facts > .record-fact :is(p, li, dd) {
+    color: var(--bone);
+}
+.record-field--fact .record-field__value {
+    gap: 0.5rem;
+}
+.reader-facts dd {
+    margin: 0;
+}
+.record-depth-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1rem;
+    margin-left: -0.85rem;
+    padding: 0.5rem 0.85rem;
+}
+.record-group-link {
+    display: inline-flex;
+    margin: 0.5rem -0.85rem 0;
+    padding: 0.5rem 0.85rem;
+}
+.rating-panel {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
+    padding: 1.25rem 1.35rem;
+    border: 1px solid var(--line-2);
+    border-radius: var(--radius);
+    background: var(--surface-plaque, linear-gradient(165deg, rgb(20 33 32 / 0.88), rgb(11 19 20 / 0.94)));
+    box-shadow: var(--bevel-card, inset 0 1px 0 rgb(238 233 218 / 0.08), inset 0 -1px 0 rgb(0 0 0 / 0.35));
+}
+.record-page-frame--divine .rating-panel {
+    border-color: color-mix(in srgb, var(--domain-accent, var(--line-2)) 30%, var(--line-2));
+    border-left: 2px solid var(--domain-accent, var(--brass));
+    background: linear-gradient(
+        145deg,
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 42%, rgb(17 28 28 / 0.92)),
+        rgb(11 19 20 / 0.95) 68%
+    );
+}
+.rating-panel p {
+    max-width: 66ch;
+    font-size: 1.0625rem;
+}
+.rating-panel dl {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+.rating-panel dl > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: 0.85rem;
+    font-size: 0.9rem;
+}
+.rating-panel dt {
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+.rating-panel dd {
+    margin: 0;
+    color: var(--bone-2);
+}
+.record-god-card {
+    display: grid;
+    grid-template-columns: 3.25rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.85rem;
+    padding: 1rem;
+    border-color: color-mix(in srgb, var(--domain-accent, var(--line-2)) 34%, var(--line-2));
+    border-left: 2px solid var(--domain-accent, var(--brass));
+    background: var(
+        --surface-plaque-elevated,
+        linear-gradient(
+            155deg,
+            color-mix(in srgb, var(--domain-accent-deep, var(--ink-2)) 52%, rgb(19 32 31 / 0.9)),
+            rgb(11 19 20 / 0.95)
+        )
+    );
+    box-shadow: var(--bevel-card, inset 0 1px 0 rgb(238 233 218 / 0.08), inset 0 -1px 0 rgb(0 0 0 / 0.35));
+    text-decoration: none;
+}
+.record-page-frame--divine .record-god-card:hover {
+    border-color: color-mix(in srgb, var(--domain-accent-soft, var(--brass-hi, #edd39a)) 55%, var(--line-3));
+    background: linear-gradient(
+        155deg,
+        color-mix(in srgb, var(--domain-accent-deep, var(--ink-3)) 74%, var(--ink-3)),
+        rgb(15 26 25 / 0.96)
+    );
+}
+.record-god-card > span:last-child {
+    display: grid;
+    gap: 0.15rem;
+}
+.record-god-card strong {
+    color: var(--bone);
+    font-family: var(--f-display);
+    font-size: 1.35rem;
+}
+.record-god-card > span:last-child > span {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}
+.record-rail .rail-toc a {
+    padding: 0.5rem 0.85rem;
+}
+.record-rail .rail-list li {
+    padding: 0;
+}
+.record-title-block .record-pool-count {
+    color: var(--bone-2);
+    font-size: inherit;
+}
+.record-pool-count .peek {
+    right: auto;
+    left: 0;
+    max-height: 24rem;
+    overflow-y: auto;
+    white-space: normal;
+}
+.record-pool-count .peek-item {
+    text-align: left;
+}
+.record-page-frame .condition-breakdown {
+    display: grid;
+    gap: 1rem;
+}
+.record-page-frame .condition-note {
+    max-width: 66ch;
+    padding-left: 1rem;
+    border-left: 2px solid var(--line-3);
+}
+.record-progression {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+}
+.record-progression-hint {
+    display: none;
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}
+.record-progression .progression-table-wrap--matrix {
+    overflow: visible;
+}
+.progression-table-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    margin: 0;
+    border-block: 1px solid var(--line-2);
+}
+.progression-matrix {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+}
+.progression-shared-effects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--ink-2);
+}
+.progression-shared-effects > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    align-items: baseline;
+}
+.progression-shared-effects :where(dt, dd) {
+    margin: 0;
+}
+.progression-shared-effects dt {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.progression-shared-effects dd {
+    color: var(--bone);
+    font-weight: 600;
+}
+.progression-shared-effects small,
+.progression-matrix-value small {
+    display: block;
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    white-space: normal;
+}
+.record-page-frame .progression-table {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+.record-page-frame .progression-table :is(th, td) {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--line);
+    color: var(--bone-2);
+    text-align: left;
+    vertical-align: middle;
+}
+.record-page-frame .progression-table thead th {
+    padding-block: 0.55rem;
+    color: var(--bone-3);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+}
+.record-page-frame .progression-table [data-rarity='common'] {
+    --rarity-color: var(--rarity-common, #b9c0b3);
+}
+.record-page-frame .progression-table [data-rarity='rare'] {
+    --rarity-color: var(--rarity-rare, #67b7ff);
+}
+.record-page-frame .progression-table [data-rarity='epic'] {
+    --rarity-color: var(--rarity-epic, #b584ff);
+}
+.record-page-frame .progression-table [data-rarity='heroic'] {
+    --rarity-color: var(--rarity-heroic, #ff6c6c);
+}
+.record-page-frame .progression-table [data-rarity='duo'] {
+    --rarity-color: var(--rarity-duo, #9be66e);
+}
+.record-page-frame .progression-table [data-rarity='legendary'] {
+    --rarity-color: var(--rarity-legendary, #f5b942);
+}
+.record-page-frame .progression-table--matrix thead th[data-rarity] {
+    border-bottom: 2px solid var(--rarity-color, var(--line-2));
+    color: var(--rarity-color, var(--bone-2));
+}
+.record-page-frame .progression-table tbody th {
+    color: var(--brass);
+    font-weight: 600;
+    letter-spacing: normal;
+    text-transform: none;
+    white-space: nowrap;
+}
+.record-page-frame .progression-table tbody tr:hover :is(th, td) {
+    background: var(--hover);
+}
+.record-page-frame .progression-table--matrix tbody td[data-rarity] {
+    background: color-mix(in srgb, var(--rarity-color, transparent) 4%, transparent);
+}
+.record-page-frame .progression-table--matrix tbody tr:hover td[data-rarity] {
+    background: color-mix(in srgb, var(--rarity-color, var(--witch)) 11%, rgb(11 19 20 / 0.5));
+}
+.record-page-frame .progression-table tbody > tr:last-child > :is(th, td) {
+    border-bottom: 0;
+}
+.record-page-frame .progression-table tbody th small {
+    display: block;
+    margin-top: 0.3rem;
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+}
+.record-page-frame .progression-table tbody th[data-rarity] small {
+    color: var(--rarity-color, var(--bone-3));
+}
+.progression-table--matrix {
+    table-layout: auto;
+}
+.progression-table--matrix caption {
+    padding: 0.75rem 0.85rem;
+    border-bottom: 1px solid var(--line-2);
+    color: var(--bone-2);
+    font-size: 0.875rem;
+    font-weight: 400;
+    text-align: left;
+}
+.record-page-frame .progression-table--single-metric :is(thead th:not(:first-child), tbody td) {
+    text-align: center;
+}
+.progression-matrix-value {
+    display: inline-grid;
+    color: var(--bone);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+    white-space: nowrap;
+}
+.progression-effects {
+    display: grid;
+    gap: 0.45rem;
+    align-content: center;
+    margin: 0;
+}
+.progression-effects > div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+    align-items: baseline;
+    min-width: 0;
+}
+.progression-effects :where(dt, dd) {
+    margin: 0;
+}
+.progression-effects dt {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}
+.record-page-frame .progression-effects dd {
+    color: var(--bone);
+    font-weight: 600;
+    overflow-wrap: normal;
+    white-space: nowrap;
+}
+.progression-effects dd small {
+    display: block;
+    margin-top: 0.1rem;
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    white-space: normal;
+}
+.progression-costs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem 1rem;
+}
+.progression-costs > span {
+    display: inline-flex;
+    gap: 0.4rem;
+    align-items: center;
+    white-space: nowrap;
+}
+.progression-costs b {
+    color: var(--brass);
+}
+.progression-empty {
+    color: var(--bone-3);
+    font-size: 0.8125rem;
+}

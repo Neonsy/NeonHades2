@@ -1,0 +1,31 @@
+---
+type Props = {
+    rating?: string;
+    label?: string;
+    /** sm sits in chips and spine rows, lg and xl lead a rating section. */
+    size?: 'sm' | 'md' | 'lg' | 'xl';
+};
+
+const { rating = '', label, size = 'md' } = Astro.props;
+const isFallback = rating === 'fallback';
+const letter = rating.toUpperCase();
+const accessibleLabel = label ?? (isFallback ? 'Fallback choice' : `Rating ${letter}`);
+---
+
+{
+    rating && (
+        <span
+            class:list={[
+                'rate',
+                isFallback ? 'rate-fallback' : `rate-${letter}`,
+                size !== 'md' && size,
+                /* Transitional hooks for page styles that still target the previous mark. */
+                'rating-mark',
+                `rating-${rating.toLowerCase()}`,
+            ]}
+            role='img'
+            aria-label={accessibleLabel}>
+            {isFallback ? <i class='ph ph-arrow-counter-clockwise' aria-hidden='true' /> : letter}
+        </span>
+    )
+}
